@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPPM + LKPD Generator Fase D — Multi-Pedagogik Offline</title>
+<style>
+:root{
+  --primary:#1a4b8c;--primary-light:#2563b0;--accent:#e8a020;
+  --lkpd:#0f766e;--lkpd-light:#14b8a6;--lkpd-bg:#f0fdfa;
+  --bg:#f5f7fa;--bg-card:#fff;--border:#d1d9e0;
+  --text:#1e293b;--text-muted:#64748b;--radius:10px;
+  --shadow:0 2px 12px rgba(0,0,0,.08)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:linear-gradient(135deg,#0f766e 0%,#1a4b8c 50%,#1e40af 100%);color:#fff;padding:28px 32px 24px;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.05)}
+.header::after{content:'';position:absolute;left:-40px;bottom:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.04)}
+.header h1{font-size:22px;font-weight:700}.header p{font-size:13px;opacity:.82;margin-top:5px}
+.badge{display:inline-block;background:var(--accent);color:#7c3a00;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:10px}
+.badge-lkpd{background:#14b8a6;color:#fff}
+.container{max-width:980px;margin:0 auto;padding:24px 20px 60px}
+.tool-switcher{display:flex;gap:0;margin-bottom:24px;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border)}
+.tool-btn{flex:1;padding:14px 10px;font-size:14px;font-weight:700;cursor:pointer;border:none;background:#fff;color:var(--text-muted);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.tool-btn:hover{background:#f8fafc}
+.tool-btn.active-rppm{background:linear-gradient(135deg,#1a4b8c,#2563b0);color:#fff}
+.tool-btn.active-lkpd{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff}
+.tool-btn .tool-icon{font-size:18px}
+.tool-panel{display:none}.tool-panel.active{display:block}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-bottom:20px;box-shadow:var(--shadow)}
+.card.lkpd-card{border-color:#99f6e4}
+.card-title{font-size:15px;font-weight:700;color:var(--primary);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title.lkpd{color:var(--lkpd)}
+.card-title .icon{width:28px;height:28px;background:#eff6ff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.card-title.lkpd .icon{background:#f0fdfa}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row.triple{grid-template-columns:1fr 1fr 1fr}.form-row.quad{grid-template-columns:1fr 1fr 1fr 1fr}
+.form-row.single{grid-template-columns:1fr}
+@media(max-width:640px){.form-row,.form-row.triple,.form-row.quad{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:5px}
+label{font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+select,input,textarea{padding:9px 12px;border:1.5px solid var(--border);border-radius:7px;font-size:14px;font-family:inherit;color:var(--text);background:#f8fafc;transition:border .2s;outline:none;width:100%}
+select:focus,input:focus,textarea:focus{border-color:var(--primary-light);background:#fff}
+textarea{resize:vertical;min-height:70px}
+.tabs{display:flex;gap:0;margin-bottom:16px;border-bottom:2px solid var(--border);overflow-x:auto}
+.tab{padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--text-muted);transition:all .15s;white-space:nowrap}
+.tab.active{color:var(--primary);border-color:var(--primary)}
+.tab.active.lkpd-tab{color:var(--lkpd);border-color:var(--lkpd)}
+.tab-content{display:none}.tab-content.active{display:block}
+.info-box{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:12px 16px;font-size:13px;color:#78350f;margin-bottom:16px;line-height:1.6}
+.info-box.blue{background:#eff6ff;border-color:#93c5fd;color:#1e3a5f}
+.info-box.green{background:#f0fdf4;border-color:#86efac;color:#14532d}
+.info-box.teal{background:#f0fdfa;border-color:#5eead4;color:#134e4a}
+.info-box.purple{background:#f5f3ff;border-color:#c4b5fd;color:#4c1d95}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:#f8fafc;color:var(--text-muted);transition:all .15s;user-select:none}
+.chip:hover{border-color:var(--primary-light);color:var(--primary)}
+.chip.active{background:#eff6ff;border-color:var(--primary);color:var(--primary);font-weight:700}
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 14px rgba(26,75,140,.3);margin-top:6px}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,75,140,.4)}
+.btn-lkpd{background:linear-gradient(135deg,var(--lkpd),var(--lkpd-light))}
+.btn-secondary{padding:9px 18px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--text);transition:all .15s;font-family:inherit}
+.btn-secondary:hover{border-color:var(--primary);color:var(--primary)}
+.btn-accent{padding:9px 18px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid var(--primary);background:var(--primary);color:#fff;transition:all .15s;font-family:inherit}
+.btn-accent:hover{background:var(--primary-light)}
+.btn-accent.teal{background:var(--lkpd);border-color:var(--lkpd)}
+.btn-accent.teal:hover{background:var(--lkpd-light)}
+.result-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ped-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:4px}
+.ped-card{border:2px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;transition:all .15s;background:#f8fafc}
+.ped-card:hover{border-color:var(--primary-light);background:#eff6ff}
+.ped-card.selected{border-color:var(--primary);background:#eff6ff}
+.ped-card.selected-multi{border-color:#7c3aed;background:#f5f3ff}
+.ped-card.blocked{opacity:.38;cursor:not-allowed;filter:grayscale(60%);pointer-events:none;border-color:#e2e8f0;background:#f8fafc}
+.ped-card .multi-badge{display:none;font-size:10px;background:#7c3aed;color:#fff;padding:1px 6px;border-radius:6px;margin-left:4px}
+.ped-card.selected-multi .multi-badge{display:inline}
+.ped-card .blocked-badge{display:none;font-size:10px;background:#94a3b8;color:#fff;padding:1px 6px;border-radius:6px;margin-left:4px}
+.ped-card.blocked .blocked-badge{display:inline}
+.ped-card .ped-title{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:4px}
+.ped-card .ped-sub{font-size:11px;color:var(--text-muted);line-height:1.5}
+.ped-card .ped-tag{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.ped-card .ped-tag span{font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px}
+.pt-row{display:grid;grid-template-columns:100px 1fr 210px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.pt-row:last-child{border-bottom:none}
+.pt-label{font-size:12px;font-weight:700;color:var(--primary)}
+.pt-select{font-size:12px;padding:6px 8px;border:1.5px solid var(--border);border-radius:6px;background:#f8fafc;color:var(--text);width:100%}
+.legend-wrap{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.sl-item{display:flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:6px}
+.sl-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px}
+.loading-bar{height:4px;background:linear-gradient(90deg,var(--primary),var(--accent),var(--primary));background-size:200%;border-radius:3px;animation:loadingAnim 1.2s infinite;margin-bottom:12px;display:none}
+.loading-bar.active{display:block}
+.loading-bar.lkpd-bar{background:linear-gradient(90deg,var(--lkpd),#a7f3d0,var(--lkpd))}
+@keyframes loadingAnim{0%{background-position:0%}100%{background-position:200%}}
+#status-msg,#lkpd-status{font-size:13px;color:var(--text-muted);margin-top:8px;min-height:18px}
+#rppm-output{background:#fff;border:1px solid #ccc;border-radius:8px;padding:28px 32px;font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;color:#000;max-height:840px;overflow-y:auto}
+.rppm-kop{text-align:center;margin-bottom:14px}
+.rppm-kop h2{font-size:14pt;font-weight:bold;text-decoration:underline;text-transform:uppercase;margin-bottom:4px}
+.rppm-kop .rppm-ped-label{font-size:10pt;font-style:italic;color:#555}
+.rppm-identitas{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:11pt}
+.rppm-identitas td{padding:2px 7px;vertical-align:top}
+.rppm-identitas td:first-child{font-weight:bold;width:190px}
+.rppm-identitas td:nth-child(2){width:14px;text-align:center}
+.rppm-tbl{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:11pt}
+.rppm-tbl td,.rppm-tbl th{border:1px solid #000;padding:5px 9px;vertical-align:top}
+.rppm-sec-header{background:#D6E3BC;font-weight:bold;text-align:center;font-size:11pt;text-decoration:underline;padding:6px}
+.rppm-lbl{font-weight:bold;width:22%;vertical-align:top}
+.rppm-keg-header{background:#FDE9D9;font-weight:bold;text-align:center;padding:6px}
+.rppm-inti-header{background:#D6E3BC;font-weight:bold;text-align:center;font-size:10pt;padding:4px 7px}
+.rppm-sintak{font-weight:bold;text-align:center;vertical-align:middle;font-size:10pt;background:#fffde7}
+.rppm-steps{margin:0;padding-left:15px}
+.rppm-steps li{margin-bottom:3px;line-height:1.5}
+.rppm-sub-lbl{font-weight:bold;width:22%;vertical-align:top}
+.rppm-ttd{width:100%;margin-top:20px;border-collapse:collapse;font-size:11pt}
+.rppm-ttd td{padding:3px 14px;vertical-align:top;width:50%}
+.rppm-pt-title{font-weight:bold;font-style:italic;padding:7px;text-align:center;font-size:11pt;border:1px solid #000;background:#EEF2FF}
+.rppm-loading{text-align:center;padding:60px 20px;color:#64748b;font-family:'Segoe UI',sans-serif;font-size:14px}
+.rppm-loading .spinner{display:block;margin:0 auto 12px;width:32px;height:32px;border:3px solid #e2e8f0;border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#lkpd-output{background:#fff;border:1px solid #99f6e4;border-radius:8px;padding:0;font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;color:#000;max-height:900px;overflow-y:auto}
+.lkpd-selector{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.lkpd-pt-btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:2px solid #99f6e4;background:#f0fdfa;color:var(--lkpd);transition:all .15s;font-family:inherit}
+.lkpd-pt-btn:hover{background:#ccfbf1;border-color:#5eead4}
+.lkpd-pt-btn.active{background:var(--lkpd);color:#fff;border-color:var(--lkpd)}
+.lkpd-doc{padding:32px 36px;font-family:'Times New Roman',Times,serif}
+.lkpd-kop-wrap{border:3px solid #0f766e;border-radius:0;margin-bottom:18px;overflow:hidden}
+.lkpd-kop-header{background:linear-gradient(135deg,#0f766e,#1a4b8c);color:#fff;padding:14px 20px;text-align:center}
+.lkpd-kop-header h2{font-size:15pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.lkpd-kop-header .lkpd-sub{font-size:11pt;opacity:.9}
+.lkpd-kop-body{background:#f0fdfa;padding:12px 20px}
+.lkpd-kop-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.lkpd-kop-row{display:flex;gap:0;padding:3px 0;font-size:11pt;border-bottom:1px dotted #99f6e4}
+.lkpd-kop-row:last-child{border-bottom:none}
+.lkpd-kop-lbl{font-weight:bold;min-width:160px;color:#134e4a}
+.lkpd-kop-sep{margin:0 8px;color:#134e4a}
+.lkpd-tujuan-box{background:#ecfdf5;border:2px solid #6ee7b7;border-radius:8px;padding:12px 16px;margin-bottom:16px}
+.lkpd-tujuan-box h4{font-size:11pt;font-weight:bold;color:#064e3b;margin-bottom:6px;text-transform:uppercase}
+.lkpd-tujuan-box ul{margin:0;padding-left:18px}
+.lkpd-tujuan-box li{font-size:11pt;margin-bottom:3px;line-height:1.5}
+.lkpd-section{margin-bottom:20px}
+.lkpd-section-title{background:linear-gradient(135deg,#0f766e,#0369a1);color:#fff;padding:8px 16px;font-size:12pt;font-weight:bold;border-radius:6px 6px 0 0;text-transform:uppercase;letter-spacing:.5px}
+.lkpd-section-body{border:2px solid #99f6e4;border-top:none;border-radius:0 0 6px 6px;padding:16px}
+.lkpd-act{margin-bottom:18px;padding-bottom:18px;border-bottom:2px dashed #99f6e4}
+.lkpd-act:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.lkpd-act-num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--lkpd);color:#fff;border-radius:50%;font-size:12px;font-weight:800;margin-right:8px;flex-shrink:0}
+.lkpd-act-title{font-size:12pt;font-weight:bold;color:#0f766e;display:flex;align-items:center;margin-bottom:10px}
+.lkpd-act-desc{font-size:11pt;color:#333;line-height:1.6;margin-bottom:10px}
+.lkpd-box{border:1.5px solid #a7f3d0;border-radius:6px;min-height:60px;padding:10px;background:#fafffe;margin-bottom:8px}
+.lkpd-box.tall{min-height:100px}
+.lkpd-box.xtall{min-height:140px}
+.lkpd-box-label{font-size:10pt;color:#0f766e;font-weight:600;margin-bottom:4px}
+.lkpd-table{width:100%;border-collapse:collapse;margin:8px 0}
+.lkpd-table th{background:#0f766e;color:#fff;padding:6px 10px;font-size:10pt;font-weight:700;text-align:left}
+.lkpd-table td{border:1px solid #a7f3d0;padding:7px 10px;font-size:11pt;vertical-align:top;min-height:32px}
+.lkpd-table tr:nth-child(even) td{background:#f0fdfa}
+.lkpd-lines{width:100%}
+.lkpd-line{display:block;border-bottom:1px solid #a7f3d0;height:28px;width:100%;margin-bottom:2px}
+.lkpd-mc{list-style:none;padding:0;margin:0}
+.lkpd-mc li{display:flex;align-items:flex-start;gap:10px;padding:6px 0;font-size:11pt;border-bottom:1px dotted #e0fdf4}
+.lkpd-mc li:last-child{border-bottom:none}
+.lkpd-mc-circle{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:2px solid #0f766e;border-radius:50%;flex-shrink:0;font-size:10px;font-weight:700;color:#0f766e}
+.lkpd-reflect{background:linear-gradient(135deg,#f0fdfa,#eff6ff);border:2px solid #5eead4;border-radius:8px;padding:14px 16px;margin-top:12px}
+.lkpd-reflect h4{font-size:11pt;font-weight:bold;color:#0f766e;margin-bottom:8px}
+.lkpd-reflect .stars{display:flex;gap:6px;margin-bottom:10px}
+.lkpd-reflect .star{font-size:20px;cursor:pointer}
+.lkpd-rubric{width:100%;border-collapse:collapse;font-size:10pt;margin:8px 0}
+.lkpd-rubric th{background:#134e4a;color:#fff;padding:6px 8px;text-align:center}
+.lkpd-rubric td{border:1px solid #a7f3d0;padding:6px 8px;text-align:center;vertical-align:top}
+.lkpd-rubric tr:nth-child(even) td{background:#f0fdfa}
+.score-box{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:2px solid #0f766e;border-radius:6px;font-size:14px;font-weight:700;color:#0f766e;margin:2px}
+.lkpd-info-strip{background:#0f766e;color:#fff;padding:10px 20px;display:flex;gap:20px;flex-wrap:wrap;font-size:11pt}
+.lkpd-info-strip span{font-weight:600}
+.lkpd-info-strip .sep{opacity:.4}
+.stbl{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0}
+.stbl th{background:#1a4b8c;color:#fff;padding:8px 10px;font-weight:700;text-align:left}
+.stbl td{padding:7px 10px;border:1px solid #dde3eb;vertical-align:top}
+.stbl tr:nth-child(even) td{background:#f8fafc}
+
+/* ═══════════════════════════════════════════════
+   PASSWORD OVERLAY — MASTER + PER MAPEL
+   ═══════════════════════════════════════════════ */
+#pw-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#0f4c3a 100%)}
+#pw-overlay.hidden{display:none}
+.pw-box{background:#fff;border-radius:20px;padding:44px 40px 36px;width:100%;max-width:440px;
+  box-shadow:0 32px 80px rgba(0,0,0,.5);text-align:center;position:relative;overflow:hidden}
+.pw-box::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;
+  border-radius:50%;background:linear-gradient(135deg,#dbeafe,#e0f2fe);opacity:.6}
+.pw-logo{font-size:52px;margin-bottom:10px}
+.pw-title{font-size:20px;font-weight:800;color:#1a4b8c;margin-bottom:4px}
+.pw-sub{font-size:13px;color:#64748b;margin-bottom:20px;line-height:1.5}
+
+/* Langkah 1: Pilih mapel */
+#pw-step1{}
+#pw-mapel-select{width:100%;padding:12px 14px;border:2px solid #e2e8f0;border-radius:12px;
+  font-size:14px;font-family:inherit;color:#1e293b;background:#f8fafc;outline:none;
+  transition:border .2s;margin-bottom:14px;cursor:pointer}
+#pw-mapel-select:focus{border-color:#2563b0;background:#fff}
+
+/* Langkah 2: Input password */
+#pw-step2{display:none}
+.pw-mapel-badge{display:inline-flex;align-items:center;gap:8px;background:#eff6ff;
+  border:1.5px solid #93c5fd;border-radius:10px;padding:8px 16px;margin-bottom:16px;
+  font-size:13px;font-weight:700;color:#1a4b8c}
+.pw-input-wrap{position:relative;margin-bottom:16px}
+.pw-input{width:100%;padding:14px 48px 14px 18px;border:2px solid #e2e8f0;border-radius:12px;
+  font-size:15px;font-family:inherit;color:#1e293b;background:#f8fafc;outline:none;
+  transition:border .2s,box-shadow .2s;letter-spacing:3px}
+.pw-input:focus{border-color:#2563b0;box-shadow:0 0 0 3px rgba(37,99,176,.12);background:#fff}
+.pw-toggle{position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;font-size:18px;color:#94a3b8;padding:4px}
+.pw-toggle:hover{color:#2563b0}
+.pw-btn{width:100%;padding:14px;background:linear-gradient(135deg,#1a4b8c,#2563b0);
+  color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;box-shadow:0 4px 14px rgba(26,75,140,.3);
+  font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px}
+.pw-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,75,140,.4)}
+.pw-btn:active{transform:none}
+.pw-btn-back{width:100%;padding:10px;background:#f8fafc;color:#64748b;border:1.5px solid #e2e8f0;
+  border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;
+  transition:all .15s}
+.pw-btn-back:hover{border-color:#94a3b8;color:#1e293b}
+.pw-error{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 14px;
+  font-size:13px;color:#dc2626;margin-top:12px;display:none;align-items:center;gap:6px}
+.pw-error.show{display:flex}
+.pw-attempts{font-size:12px;color:#94a3b8;margin-top:10px}
+.pw-hint{background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:8px 14px;
+  font-size:12px;color:#14532d;margin-top:10px;display:none}
+.pw-hint.show{display:block}
+.pw-footer{font-size:11px;color:#cbd5e1;margin-top:20px}
+.pw-lock-msg{background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:12px 14px;
+  font-size:13px;color:#92400e;margin-top:12px;display:none}
+.pw-lock-msg.show{display:block}
+/* Mapel yang sudah di-unlock tampil dengan centang */
+.pw-unlocked-list{text-align:left;margin:12px 0;max-height:120px;overflow-y:auto;
+  border:1px solid #e2e8f0;border-radius:8px;padding:8px}
+.pw-unlocked-item{display:flex;align-items:center;gap:6px;font-size:12px;
+  color:#14532d;padding:3px 6px;background:#f0fdf4;border-radius:6px;margin-bottom:4px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:shake .4s ease}
+/* Input nomor HP */
+.pw-hp-wrap{margin-bottom:14px}
+.pw-hp-label{font-size:12px;font-weight:700;color:#475569;text-align:left;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.pw-hp-input{width:100%;padding:13px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:15px;font-family:inherit;color:#1e293b;background:#f8fafc;outline:none;transition:border .2s,box-shadow .2s}
+.pw-hp-input:focus{border-color:#2563b0;box-shadow:0 0 0 3px rgba(37,99,176,.12);background:#fff}
+.pw-hp-info{font-size:11px;color:#94a3b8;margin-top:4px;text-align:left}
+</style>
+</head>
+<body>
+
+<!-- ═══ PASSWORD OVERLAY ═══ -->
+<div id="pw-overlay">
+  <div class="pw-box" id="pw-box">
+    <div class="pw-logo">🔐</div>
+    <div class="pw-title">RPPM + LKPD Generator</div>
+    <div class="pw-sub">Fase D — Multi-Pedagogik Offline<br>Pilih mata pelajaran dan masukkan kata sandi</div>
+
+    <!-- STEP 1: Pilih Mapel -->
+    <div id="pw-step1">
+      <select id="pw-mapel-select" onchange="pwPilihMapel()">
+        <option value="">-- Pilih Mata Pelajaran --</option>
+        <optgroup label="Bahasa &amp; Sastra">
+          <option>Bahasa Indonesia</option>
+          <option>Bahasa Inggris</option>
+          <option>Bahasa Jawa / Bahasa Daerah</option>
+        </optgroup>
+        <optgroup label="MIPA">
+          <option>Matematika</option>
+          <option>IPA (Sains)</option>
+          <option>Fisika</option>
+          <option>Kimia</option>
+          <option>Biologi</option>
+        </optgroup>
+        <optgroup label="Ilmu Sosial">
+          <option>IPS (Ilmu Pengetahuan Sosial)</option>
+          <option>PPKn / Pendidikan Pancasila</option>
+          <option>Sejarah</option>
+          <option>Geografi</option>
+          <option>Ekonomi</option>
+          <option>Sosiologi</option>
+        </optgroup>
+        <optgroup label="Seni &amp; Teknologi">
+          <option>Seni Budaya</option>
+          <option>Pendidikan Jasmani Olahraga dan Kesehatan (PJOK)</option>
+          <option>Informatika</option>
+          <option>Prakarya</option>
+        </optgroup>
+        <optgroup label="Agama">
+          <option>Pendidikan Agama Islam dan Budi Pekerti</option>
+          <option>Pendidikan Agama Kristen dan Budi Pekerti</option>
+          <option>Pendidikan Agama Katolik</option>
+        </optgroup>
+        <optgroup label="Akses Penuh">
+          <option value="__master__">🔑 Master (Semua Mapel)</option>
+        </optgroup>
+      </select>
+      <div id="pw-unlocked-wrap" style="display:none">
+        <div style="font-size:12px;color:#64748b;margin-bottom:6px;font-weight:600">✅ Sudah di-unlock sesi ini:</div>
+        <div class="pw-unlocked-list" id="pw-unlocked-list"></div>
+      </div>
+      <button class="pw-btn" onclick="pwLanjutStep2()" id="pw-btn-lanjut" disabled style="opacity:.5">
+        Lanjut →
+      </button>
+      <div class="pw-footer">© RPPM Generator — Hak cipta dilindungi</div>
+      <div style="margin-top:14px;padding:10px 14px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;font-size:12px;color:#0c4a6e;line-height:1.6">
+        📞 <strong>Hubungi Pengembang</strong><br>
+        <span style="font-weight:700;color:#1a4b8c">CIPTO KUSWINADI</span><br>
+        <a href="tel:082285273744" style="color:#2563b0;font-weight:700;text-decoration:none">082285273744</a>
+      </div>
+    </div>
+
+    <!-- STEP 2: Input Password -->
+    <div id="pw-step2">
+      <div class="pw-mapel-badge" id="pw-mapel-badge">📚 ...</div>
+      <div class="pw-hp-wrap">
+        <label class="pw-hp-label">📱 Nomor HP Anda</label>
+        <input class="pw-hp-input" type="tel" id="pw-hp-field"
+          placeholder="Contoh: 08123456789"
+          maxlength="15"
+          onkeydown="if(event.key==='Enter')document.getElementById('pw-field').focus()"
+          autocomplete="tel">
+        <div class="pw-hp-info">⚠️ Setiap password hanya bisa digunakan untuk 1 nomor HP. Pastikan nomor HP benar.</div>
+      </div>
+      <div class="pw-input-wrap">
+        <input class="pw-input" type="password" id="pw-field"
+          placeholder="Serial key Anda..."  maxlength="30"
+          onkeydown="if(event.key==='Enter')cekPassword()"
+          autocomplete="off">
+        <button class="pw-toggle" onclick="togglePwVis()" id="pw-eye" title="Tampilkan/sembunyikan">👁️</button>
+      </div>
+      <button class="pw-btn" onclick="cekPassword()">🔓 Masuk</button>
+      <button class="pw-btn-back" onclick="pwKembali()">← Ganti Mapel</button>
+      <div class="pw-hint" id="pw-hint"></div>
+      <div class="pw-error" id="pw-error">
+        ❌ <span id="pw-error-msg">Kata sandi salah.</span>
+      </div>
+      <div class="pw-lock-msg" id="pw-lock">
+        🔒 Terlalu banyak percobaan. Tunggu <span id="pw-countdown">60</span> detik.
+      </div>
+      <div class="pw-attempts" id="pw-att"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="badge">📄 RPPM GENERATOR</div>
+    <div class="badge badge-lkpd">📋 LKPD GENERATOR</div>
+    <div class="badge" id="mapel-badge-header" style="background:#6d28d9;color:#fff;display:none"></div>
+  </div>
+  <h1>🎓 Tools RPPM + LKPD Fase D — Multi-Pedagogik</h1>
+  <p>Generator RPPM &amp; LKPD Komprehensif • 6 Pendekatan Pedagogik • 100% Offline • Tanpa API Key</p>
+</div>
+
+<div class="container">
+
+  <div class="info-box green" style="margin-bottom:20px">
+    ✅ <strong>Mode Offline Penuh</strong> — Isi data sekali, hasilkan RPPM <em>dan</em> LKPD lengkap untuk setiap pertemuan.
+  </div>
+
+  <div class="tool-switcher">
+    <button class="tool-btn active-rppm" id="btn-tool-rppm" onclick="switchTool('rppm')">
+      <span class="tool-icon">📄</span> Generator RPPM
+    </button>
+    <button class="tool-btn" id="btn-tool-lkpd" onclick="switchTool('lkpd')">
+      <span class="tool-icon">📋</span> Generator LKPD
+    </button>
+  </div>
+
+  <!-- PANEL RPPM -->
+  <div class="tool-panel active" id="panel-rppm">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('rppm','form')">📝 Isi Data</div>
+      <div class="tab" onclick="switchTab('rppm','panduan')">🗺️ Panduan</div>
+      <div class="tab" onclick="switchTab('rppm','hasil')">📄 Hasil RPPM</div>
+      <div class="tab" onclick="switchTab('rppm','materi')">📖 Materi Pelajaran</div>
+    </div>
+    <div class="tab-content active" id="rppm-tab-form">
+      <div class="card">
+        <div class="card-title"><span class="icon">🏫</span> Identitas Pembelajaran</div>
+        <div class="form-row">
+          <div class="form-group"><label>Nama Sekolah</label><input type="text" id="nama_sekolah" value="SMP Negeri 1 Mojokerto"></div>
+          <div class="form-group">
+            <label>Mata Pelajaran</label>
+            <select id="mapel" onchange="onMapelChange()">
+              <option value="">-- Pilih Mapel --</option>
+              <optgroup label="Bahasa &amp; Sastra"><option>Bahasa Indonesia</option><option>Bahasa Inggris</option><option>Bahasa Jawa / Bahasa Daerah</option></optgroup>
+              <optgroup label="MIPA"><option>Matematika</option><option>IPA (Sains)</option><option>Fisika</option><option>Kimia</option><option>Biologi</option></optgroup>
+              <optgroup label="Ilmu Sosial"><option>IPS (Ilmu Pengetahuan Sosial)</option><option>PPKn / Pendidikan Pancasila</option><option>Sejarah</option><option>Geografi</option><option>Ekonomi</option><option>Sosiologi</option></optgroup>
+              <optgroup label="Seni &amp; Teknologi"><option>Seni Budaya</option><option>Pendidikan Jasmani Olahraga dan Kesehatan (PJOK)</option><option>Informatika</option><option>Prakarya</option></optgroup>
+              <optgroup label="Agama"><option>Pendidikan Agama Islam dan Budi Pekerti</option><option>Pendidikan Agama Kristen dan Budi Pekerti</option><option>Pendidikan Agama Katolik</option></optgroup>
+            </select>
+          </div>
+        </div>
+        <div class="form-row triple">
+          <div class="form-group"><label>Kelas</label><select id="kelas"><option>VII</option><option selected>VIII</option><option>IX</option></select></div>
+          <div class="form-group"><label>Semester</label><select id="semester"><option>Ganjil</option><option selected>Genap</option></select></div>
+          <div class="form-group"><label>Tahun Pelajaran</label><input type="text" id="tahun" value="2025/2026"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Nama Guru &amp; Gelar</label><input type="text" id="guru" value="CIPTO KUSWINADI, S.Pd. M.M"></div>
+          <div class="form-group"><label>Alokasi Waktu</label><input type="text" id="alokasi" readonly style="background:#eff6ff;border-color:#93c5fd;color:#1e3a5f;font-weight:600;cursor:default"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Kepala Sekolah &amp; Gelar</label><input type="text" id="kepsek" value="RIZKY ARNAWA, S.Psi"></div>
+          <div class="form-group"><label>NIP Guru</label><input type="text" id="nip_guru" placeholder="Contoh: 196904202000032001"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🎯</span> Pilih Pendekatan Pedagogik</div>
+        <div class="info-box purple">Pilih <strong>satu atau lebih</strong> pendekatan pedagogik. Pendekatan <em>pertama</em> yang dipilih menjadi sintak utama. Pendekatan tambahan memperkaya tujuan pembelajaran. Klik kartu aktif lagi untuk membatalkan. Minimal satu pendekatan harus dipilih.</div>
+        <div class="ped-grid" id="ped-grid"></div>
+        <div id="rekomendasi-box" style="margin-top:12px;display:none" class="info-box green"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">📚</span> Materi &amp; Tujuan</div>
+        <div class="form-row single"><div class="form-group"><label>Judul Bab / Tema Utama</label><input type="text" id="judul_bab" placeholder="Contoh: Teks Prosedur / Persamaan Linear / Ekosistem"></div></div>
+        <div class="form-row single"><div class="form-group"><label>Tujuan Pembelajaran Umum</label><textarea id="tujuan" placeholder="Pada akhir pembelajaran, peserta didik dapat..."></textarea></div></div>
+        <div class="form-row single"><div class="form-group">
+          <label>Indikator Ketercapaian Tujuan Pembelajaran (IKTP) <span style="font-size:10px;font-weight:400;color:#15803d">— akan terisi otomatis saat Generate</span></label>
+          <div id="iktp-preview" style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:10px 14px;min-height:60px;font-size:13px;color:#14532d;line-height:1.7">
+            <em style="color:#94a3b8">⏳ IKTP akan ditampilkan setelah Anda mengisi Tujuan Pembelajaran dan Judul Bab, lalu klik tombol <strong>Pratinjau IKTP</strong> atau <strong>Generate RPPM</strong>.</em>
+          </div>
+          <button type="button" onclick="pratinjauIKTP()" style="margin-top:8px;padding:7px 16px;background:#15803d;color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer">🔄 Pratinjau IKTP</button>
+        </div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">📅</span> Rencana Pertemuan &amp; Sintak</div>
+        <div class="info-box blue">Isi nama subbab setiap pertemuan.</div>
+        <div class="form-row triple">
+          <div class="form-group"><label>Jumlah Pertemuan</label>
+            <select id="jumlah_pertemuan"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select>
+          </div>
+          <div class="form-group"><label>JP per Pertemuan</label>
+            <select id="jp_per_pertemuan"><option value="1">1 JP</option><option value="2" selected>2 JP</option><option value="3">3 JP</option><option value="4">4 JP</option></select>
+          </div>
+          <div class="form-group"><label>Menit per JP</label>
+            <select id="menit_jp"><option value="35">35'</option><option value="40" selected>40'</option><option value="45">45'</option><option value="50">50'</option></select>
+          </div>
+        </div>
+        <div id="alokasi_summary" style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#14532d"></div>
+        <div class="legend-wrap" id="sintak-legend"></div>
+        <div id="pertemuan_container"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">✨</span> Kerangka 3M &amp; Profil Lulusan</div>
+        <div style="margin-bottom:12px"><label style="display:block;margin-bottom:6px">Kerangka Pedagogik (3M)</label>
+          <div class="chips" id="chips_3m">
+            <div class="chip active" data-v="Mindful Learning">🧘 Mindful</div>
+            <div class="chip active" data-v="Meaningful Learning">💡 Meaningful</div>
+            <div class="chip active" data-v="Joyful Learning">🎉 Joyful</div>
+          </div>
+        </div>
+        <div><label style="display:block;margin-bottom:6px">Dimensi Profil Lulusan</label>
+          <div class="chips" id="chips_profil">
+            <div class="chip active" data-v="Keimanan dan Ketakwaan kepada Tuhan YME">🙏 Keimanan &amp; Ketakwaan</div>
+            <div class="chip active" data-v="Kewargaan (Civic Responsibility)">🇮🇩 Kewargaan</div>
+            <div class="chip active" data-v="Penalaran Kritis (Critical Thinking)">🔍 Penalaran Kritis</div>
+            <div class="chip active" data-v="Kreativitas">🎨 Kreativitas</div>
+            <div class="chip active" data-v="Kolaborasi">🤝 Kolaborasi</div>
+            <div class="chip active" data-v="Kemandirian">💪 Kemandirian</div>
+            <div class="chip" data-v="Kesehatan">❤️ Kesehatan</div>
+            <div class="chip" data-v="Komunikasi">📢 Komunikasi</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">📊</span> Asesmen &amp; Media</div>
+        <div class="form-row">
+          <div class="form-group"><label>Bentuk Asesmen <span style="font-size:10px;font-weight:400;color:#7c3aed">— disesuaikan DPL otomatis</span></label>
+            <div class="chips" id="chips_asesmen">
+              <div class="chip active" data-v="Formatif">📝 Formatif</div>
+              <div class="chip active" data-v="Sumatif">📊 Sumatif</div>
+              <div class="chip" data-v="Portofolio">📁 Portofolio</div>
+              <div class="chip" data-v="Proyek">🛠️ Proyek</div>
+              <div class="chip" data-v="Unjuk Kerja">🎭 Unjuk Kerja</div>
+              <div class="chip" data-v="Observasi">👁️ Observasi</div>
+              <div class="chip" data-v="Jurnal Refleksi">📔 Jurnal</div>
+            </div>
+            <div id="asesmen-dpl-hint" style="margin-top:6px;font-size:11px;color:#7c3aed;background:#f5f3ff;border-radius:6px;padding:5px 10px;display:none"></div>
+          </div>
+          <div class="form-group"><label>Model Pembelajaran <span style="font-size:10px;font-weight:400;color:#2563b0">— pilih satu atau lebih</span></label>
+            <div class="chips" id="chips_model">
+              <div class="chip active" data-v="Discovery Learning">🔍 Discovery</div>
+              <div class="chip" data-v="Problem Based Learning (PBL)">⚙️ PBL</div>
+              <div class="chip" data-v="Project Based Learning (PjBL)">🛠️ PjBL</div>
+              <div class="chip" data-v="Inquiry Learning">🧪 Inquiry</div>
+              <div class="chip" data-v="Cooperative Learning">🤝 Cooperative</div>
+              <div class="chip" data-v="Direct Instruction">📖 Direct</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-group">
+            <label>Media Pembelajaran <span style="font-size:10px;font-weight:400;color:#0f766e">— klik untuk pilih, klik lagi untuk hapus</span></label>
+            <div style="margin-bottom:8px">
+              <span style="font-size:11px;font-weight:700;color:#1a4b8c;text-transform:uppercase;letter-spacing:.5px">📄 Konvensional</span>
+              <div class="chips" id="chips_media_konv" style="margin-top:5px">
+                <div class="chip active" data-v="LKPD">📋 LKPD</div>
+                <div class="chip active" data-v="PPT Interaktif">📊 PPT Interaktif</div>
+                <div class="chip active" data-v="Video Pembelajaran">🎬 Video</div>
+                <div class="chip active" data-v="Buku Siswa">📖 Buku Siswa</div>
+                <div class="chip" data-v="Gambar / Poster">🖼️ Gambar/Poster</div>
+                <div class="chip" data-v="Kartu Belajar (Flashcard)">🃏 Flashcard</div>
+                <div class="chip" data-v="Whiteboard / Papan Tulis">🖊️ Whiteboard</div>
+                <div class="chip" data-v="Alat Peraga Fisik">🔧 Alat Peraga</div>
+              </div>
+            </div>
+            <div style="margin-bottom:8px">
+              <span style="font-size:11px;font-weight:700;color:#0f766e;text-transform:uppercase;letter-spacing:.5px">🤖 Media Berbasis AI</span>
+              <div class="chips" id="chips_media_ai" style="margin-top:5px">
+                <div class="chip" data-v="ChatGPT (chat.openai.com)" data-link="https://chat.openai.com">🤖 ChatGPT</div>
+                <div class="chip" data-v="Claude AI (claude.ai)" data-link="https://claude.ai">🧠 Claude AI</div>
+                <div class="chip" data-v="Google Gemini (gemini.google.com)" data-link="https://gemini.google.com">✨ Gemini</div>
+                <div class="chip" data-v="Khanmigo / Khan Academy (khanacademy.org)" data-link="https://www.khanacademy.org">🎓 Khanmigo</div>
+                <div class="chip" data-v="Quizlet AI (quizlet.com)" data-link="https://quizlet.com">📝 Quizlet AI</div>
+                <div class="chip" data-v="Canva AI (canva.com)" data-link="https://www.canva.com">🎨 Canva AI</div>
+                <div class="chip" data-v="Padlet AI (padlet.com)" data-link="https://padlet.com">📌 Padlet AI</div>
+                <div class="chip" data-v="Curipod AI (curipod.com)" data-link="https://curipod.com">💡 Curipod AI</div>
+                <div class="chip" data-v="MagicSchool AI (magicschool.ai)" data-link="https://www.magicschool.ai">🪄 MagicSchool AI</div>
+                <div class="chip" data-v="Diffit AI (diffit.me)" data-link="https://diffit.me">📄 Diffit AI</div>
+              </div>
+            </div>
+            <div style="margin-bottom:4px">
+              <span style="font-size:11px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:.5px">🌐 Platform Digital Lainnya</span>
+              <div class="chips" id="chips_media_digital" style="margin-top:5px">
+                <div class="chip" data-v="YouTube Edu (youtube.com)" data-link="https://www.youtube.com/education">▶️ YouTube Edu</div>
+                <div class="chip" data-v="Google Classroom (classroom.google.com)" data-link="https://classroom.google.com">🏫 Google Classroom</div>
+                <div class="chip" data-v="Mentimeter (mentimeter.com)" data-link="https://www.mentimeter.com">📊 Mentimeter</div>
+                <div class="chip" data-v="Wordwall (wordwall.net)" data-link="https://wordwall.net">🎮 Wordwall</div>
+                <div class="chip" data-v="Kahoot (kahoot.com)" data-link="https://kahoot.com">🎯 Kahoot</div>
+                <div class="chip" data-v="Nearpod (nearpod.com)" data-link="https://nearpod.com">📱 Nearpod</div>
+              </div>
+            </div>
+            <div style="margin-top:8px">
+              <label style="font-size:11px;color:#64748b">Tambah media lainnya (opsional):</label>
+              <input type="text" id="media_tambahan" placeholder="Contoh: Laboratorium Komputer, Poster Dinding..." style="margin-top:4px">
+            </div>
+            <input type="hidden" id="media">
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-group">
+            <label>Sumber Belajar <span style="font-size:10px;font-weight:400;color:#0f766e">— klik untuk pilih, klik lagi untuk hapus</span></label>
+            <div style="margin-bottom:8px">
+              <span style="font-size:11px;font-weight:700;color:#1a4b8c;text-transform:uppercase;letter-spacing:.5px">📚 Sumber Resmi / Pemerintah</span>
+              <div class="chips" id="chips_sumber_resmi" style="margin-top:5px">
+                <div class="chip active" data-v="Buku Siswa Kemdikbud (buku.kemdikbud.go.id)" data-link="https://buku.kemdikbud.go.id">📗 Buku Kemdikbud</div>
+                <div class="chip active" data-v="Repositori Guru Berbagi (guruberbagi.kemdikbud.go.id)" data-link="https://guruberbagi.kemdikbud.go.id">🤝 Guru Berbagi</div>
+                <div class="chip" data-v="PMM - Platform Merdeka Mengajar (guru.kemdikbud.go.id)" data-link="https://guru.kemdikbud.go.id">🌟 Merdeka Mengajar</div>
+                <div class="chip" data-v="Rumah Belajar Kemdikbud (belajar.kemdikbud.go.id)" data-link="https://belajar.kemdikbud.go.id">🏡 Rumah Belajar</div>
+                <div class="chip" data-v="Perpustakaan Nasional (perpusnas.go.id)" data-link="https://www.perpusnas.go.id">🏛️ Perpusnas</div>
+              </div>
+            </div>
+            <div style="margin-bottom:8px">
+              <span style="font-size:11px;font-weight:700;color:#0f766e;text-transform:uppercase;letter-spacing:.5px">🤖 Sumber Berbasis AI / Riset</span>
+              <div class="chips" id="chips_sumber_ai" style="margin-top:5px">
+                <div class="chip" data-v="Khan Academy (khanacademy.org)" data-link="https://www.khanacademy.org">🎓 Khan Academy</div>
+                <div class="chip" data-v="Google Scholar (scholar.google.com)" data-link="https://scholar.google.com">🔬 Google Scholar</div>
+                <div class="chip" data-v="Wikipedia Bahasa Indonesia (id.wikipedia.org)" data-link="https://id.wikipedia.org">📖 Wikipedia ID</div>
+                <div class="chip" data-v="Wolfram Alpha — Matematika &amp; Sains (wolframalpha.com)" data-link="https://www.wolframalpha.com">🧮 Wolfram Alpha</div>
+                <div class="chip" data-v="PhET Simulations — Sains Interaktif (phet.colorado.edu)" data-link="https://phet.colorado.edu">⚗️ PhET Sims</div>
+                <div class="chip" data-v="GeoGebra — Matematika Visual (geogebra.org)" data-link="https://www.geogebra.org">📐 GeoGebra</div>
+                <div class="chip" data-v="CK-12 — Sumber Belajar Adaptif AI (ck12.org)" data-link="https://www.ck12.org">📘 CK-12 AI</div>
+                <div class="chip" data-v="Brainly (brainly.co.id)" data-link="https://brainly.co.id">💬 Brainly</div>
+              </div>
+            </div>
+            <div style="margin-bottom:4px">
+              <span style="font-size:11px;font-weight:700;color:#b45309;text-transform:uppercase;letter-spacing:.5px">🎥 Video &amp; Multimedia</span>
+              <div class="chips" id="chips_sumber_video" style="margin-top:5px">
+                <div class="chip" data-v="YouTube Edu (youtube.com/education)" data-link="https://www.youtube.com/education">▶️ YouTube Edu</div>
+                <div class="chip" data-v="Ruangguru (ruangguru.com)" data-link="https://www.ruangguru.com">🟠 Ruangguru</div>
+                <div class="chip" data-v="Zenius (zenius.net)" data-link="https://www.zenius.net">🔵 Zenius</div>
+                <div class="chip" data-v="Quipper (quipper.com/id)" data-link="https://www.quipper.com/id">🟣 Quipper</div>
+                <div class="chip" data-v="Coursera (coursera.org)" data-link="https://www.coursera.org">🟡 Coursera</div>
+              </div>
+            </div>
+            <div style="margin-top:8px">
+              <label style="font-size:11px;color:#64748b">Tambah sumber lainnya (opsional):</label>
+              <input type="text" id="sumber_tambahan" placeholder="Contoh: Narasumber, Koran, Jurnal Ilmiah..." style="margin-top:4px">
+            </div>
+            <input type="hidden" id="sumber">
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="buatRPPM()">⚡ Generate RPPM (Offline)</button>
+      <div id="status-msg"></div>
+    </div>
+    <div class="tab-content" id="rppm-tab-panduan">
+      <div class="card">
+        <div class="card-title"><span class="icon">🗺️</span> Panduan 6 Pendekatan Pedagogik</div>
+        <div class="info-box">Setiap pendekatan memiliki sintak unik.</div>
+        <table class="stbl"><tr><th>Pendekatan</th><th>Singkat</th><th>Sintak Utama</th><th>Cocok untuk</th></tr>
+          <tr><td>📖 Pedagogik Genre</td><td>PG</td><td>BKoF → MoT → JCoT → ICoT → LRT</td><td>Bahasa Indonesia, Inggris, Daerah</td></tr>
+          <tr><td>🔬 Inkuiri Ilmiah</td><td>PBI</td><td>Orientasi → Rumusan → Selidiki → Analisis → Komunikasi</td><td>IPA, Fisika, Kimia, Biologi, Geografi</td></tr>
+          <tr><td>🧩 Berbasis Masalah</td><td>PBM</td><td>Orientasi → Organisasi → Investigasi → Karya → Evaluasi</td><td>Matematika, IPS, Ekonomi, Informatika</td></tr>
+          <tr><td>🛠️ Berbasis Proyek</td><td>PBP</td><td>Penentuan → Perencanaan → Pengerjaan → Monitoring → Publikasi</td><td>Prakarya, Seni Budaya, Informatika</td></tr>
+          <tr><td>💎 Nilai &amp; Karakter</td><td>PNK</td><td>Kesadaran → Eksplorasi → Internalisasi → Aktualisasi → Evaluasi Diri</td><td>PAI, PAK, PPKn, Sejarah</td></tr>
+          <tr><td>🏃 Keterampilan Gerak</td><td>PKG</td><td>Konsep → Demonstrasi → Latihan → Penerapan → Refleksi</td><td>PJOK</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="tab-content" id="rppm-tab-hasil">
+      <div class="card">
+        <div class="card-title"><span class="icon">📄</span> Hasil RPPM</div>
+        <div class="loading-bar" id="rppm-loading-bar"></div>
+        <div id="rppm-output"><div class="rppm-loading"><span class="spinner"></span>Isi form lalu klik <strong>⚡ Generate RPPM</strong>.</div></div>
+        <div id="rppm-save-info" style="display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:8px 14px;margin-top:10px;font-size:13px;color:#14532d"></div>
+        <div class="result-actions" style="margin-top:10px">
+          <button class="btn-accent" onclick="exportRPPMWord()">📝 Word (.doc)</button>
+          <button class="btn-accent" style="background:#dc2626;border-color:#dc2626" onclick="exportRPPMPDF()">📄 PDF</button>
+          <button class="btn-accent" style="background:#15803d;border-color:#15803d" onclick="salinRPPM()">📋 Salin</button>
+          <button class="btn-accent teal" onclick="switchTool('lkpd')">📋 Ke Generator LKPD →</button>
+          <button class="btn-accent" style="background:#7c3aed;border-color:#7c3aed" onclick="buatMateriPelajaran()">📖 Materi Pelajaran</button>
+          <button class="btn-secondary" onclick="muatRPPMTersimpan()">📂 Muat Tersimpan</button>
+          <button class="btn-secondary" onclick="resetAll()">🔄 Reset</button>
+        </div>
+      </div>
+    </div>
+    <div class="tab-content" id="rppm-tab-materi">
+      <div class="card">
+        <div class="card-title"><span class="icon">📖</span> Materi Pelajaran</div>
+        <div class="info-box purple" style="margin-bottom:12px">📌 Materi pelajaran ini disesuaikan otomatis dengan Materi Pokok/Tema yang Anda masukkan. Klik <strong>Generate RPPM</strong> terlebih dahulu, lalu klik tombol <strong>📖 Materi Pelajaran</strong> di tab Hasil RPPM.</div>
+        <div id="materi-output"><div class="rppm-loading"><span class="spinner"></span>Generate RPPM dahulu, lalu klik <strong>📖 Materi Pelajaran</strong>.</div></div>
+        <div class="result-actions" style="margin-top:10px">
+          <button class="btn-accent" style="background:#7c3aed;border-color:#7c3aed" onclick="exportMateriWord()">📝 Word (.doc)</button>
+          <button class="btn-accent" style="background:#dc2626;border-color:#dc2626" onclick="exportMateriPDF()">📄 PDF</button>
+          <button class="btn-secondary" onclick="salinMateri()">📋 Salin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL LKPD -->
+  <div class="tool-panel" id="panel-lkpd">
+    <div class="tabs">
+      <div class="tab active lkpd-tab" onclick="switchTab('lkpd','form')">⚙️ Konfigurasi</div>
+      <div class="tab lkpd-tab" onclick="switchTab('lkpd','hasil')">📋 Hasil LKPD</div>
+      <div class="tab lkpd-tab" onclick="switchTab('lkpd','panduan')">📖 Panduan LKPD</div>
+    </div>
+    <div class="tab-content active" id="lkpd-tab-form">
+      <div class="card lkpd-card">
+        <div class="card-title lkpd"><span class="icon">📋</span> Konfigurasi LKPD</div>
+        <div class="info-box teal">Data identitas, mapel, pertemuan, dan tujuan otomatis diambil dari form RPPM.</div>
+        <div id="lkpd-rppm-info" style="background:#f0fdfa;border:1.5px solid #5eead4;border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:#134e4a">
+          ℹ️ Belum ada data RPPM. Silakan isi dan generate RPPM terlebih dahulu.
+        </div>
+        <div class="form-row triple">
+          <div class="form-group"><label>Pilih Pertemuan</label>
+            <select id="lkpd_pertemuan"><option value="0">Semua Pertemuan</option></select>
+          </div>
+          <div class="form-group"><label>Tipe LKPD</label>
+            <select id="lkpd_tipe">
+              <option value="lengkap">Lengkap (Semua Komponen)</option>
+              <option value="eksplorasi">Eksplorasi &amp; Penemuan</option>
+              <option value="praktik">Latihan &amp; Praktik</option>
+              <option value="proyek">Mini Proyek</option>
+              <option value="refleksi">Refleksi &amp; Evaluasi Diri</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Tingkat Kesulitan</label>
+            <select id="lkpd_level">
+              <option value="dasar">Dasar (C1-C2)</option>
+              <option value="menengah" selected>Menengah (C3-C4)</option>
+              <option value="tinggi">Tinggi / HOTS (C4-C6)</option>
+              <option value="campuran">Campuran (C1-C6)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Komponen Asesmen dalam LKPD</label>
+            <div class="chips" id="chips_lkpd_asesmen">
+              <div class="chip active" data-v="pengetahuan">📚 Pengetahuan</div>
+              <div class="chip active" data-v="pemahaman">🔍 Pemahaman</div>
+              <div class="chip active" data-v="analisis">⚙️ Analisis</div>
+              <div class="chip active" data-v="evaluasi">⭐ Evaluasi</div>
+              <div class="chip active" data-v="kreasi">🎨 Kreasi</div>
+              <div class="chip active" data-v="refleksi">💭 Refleksi</div>
+            </div>
+          </div>
+          <div class="form-group"><label>Fitur Tambahan</label>
+            <div class="chips" id="chips_lkpd_fitur">
+              <div class="chip active" data-v="rubrik">📊 Rubrik Penilaian</div>
+              <div class="chip active" data-v="kosakata">📖 Glosarium</div>
+              <div class="chip active" data-v="tips">💡 Tips Belajar</div>
+              <div class="chip" data-v="gambar">🖼️ Ruang Ilustrasi</div>
+              <div class="chip" data-v="portofolio">📁 Portofolio</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Nama Guru (LKPD)</label><input type="text" id="lkpd_guru" placeholder="Otomatis dari RPPM"></div>
+          <div class="form-group"><label>Waktu Pengerjaan (menit)</label><input type="number" id="lkpd_waktu" value="80" min="20" max="240"></div>
+        </div>
+      </div>
+      <button class="btn-primary btn-lkpd" onclick="buatLKPD()">📋 Generate LKPD Komprehensif</button>
+      <div id="lkpd-status"></div>
+    </div>
+    <div class="tab-content" id="lkpd-tab-hasil">
+      <div class="card lkpd-card">
+        <div class="card-title lkpd"><span class="icon">📋</span> Hasil LKPD</div>
+        <div class="loading-bar lkpd-bar" id="lkpd-loading-bar"></div>
+        <div id="lkpd-selector-wrap" style="display:none">
+          <div class="info-box teal" style="margin-bottom:10px">Klik tombol pertemuan untuk melihat LKPD masing-masing:</div>
+          <div class="lkpd-selector" id="lkpd-pt-selector"></div>
+        </div>
+        <div id="lkpd-output"><div class="rppm-loading"><span class="spinner" style="border-top-color:var(--lkpd)"></span>Klik <strong>📋 Generate LKPD</strong> untuk membuat worksheet siswa.</div></div>
+        <div class="result-actions" style="margin-top:10px">
+          <button class="btn-accent teal" onclick="exportLKPDWord()">📝 Word (.doc)</button>
+          <button class="btn-accent" style="background:#dc2626;border-color:#dc2626" onclick="exportLKPDPDF()">📄 PDF</button>
+          <button class="btn-accent" style="background:#15803d;border-color:#15803d" onclick="salinLKPD()">📋 Salin</button>
+          <button class="btn-secondary" onclick="cetakSemuaLKPD()">🖨️ Cetak Semua</button>
+          <button class="btn-secondary" onclick="muatLKPDTersimpan()">📂 Tersimpan</button>
+        </div>
+      </div>
+    </div>
+    <div class="tab-content" id="lkpd-tab-panduan">
+      <div class="card lkpd-card">
+        <div class="card-title lkpd"><span class="icon">📖</span> Panduan Struktur LKPD Komprehensif</div>
+        <div class="info-box teal">LKPD yang dihasilkan mengikuti taksonomi Bloom revisi (C1-C6).</div>
+        <table class="stbl">
+          <tr><th>Komponen</th><th>Deskripsi</th><th>Taksonomi</th></tr>
+          <tr><td>🎯 Tujuan &amp; Petunjuk</td><td>Tujuan pembelajaran spesifik per pertemuan</td><td>—</td></tr>
+          <tr><td>🔑 Apersepsi / Aktivasi</td><td>Pertanyaan pemantik, brainstorming</td><td>C1-C2</td></tr>
+          <tr><td>🔍 Eksplorasi Konsep</td><td>Membaca, mengamati, mengidentifikasi</td><td>C1-C3</td></tr>
+          <tr><td>⚙️ Analisis &amp; Diskusi</td><td>Menganalisis, membandingkan</td><td>C4</td></tr>
+          <tr><td>🧪 Latihan / Praktik</td><td>Menyelesaikan soal, eksperimen mini</td><td>C3-C4</td></tr>
+          <tr><td>💡 Penalaran &amp; Pemecahan</td><td>Memecahkan masalah, mengevaluasi</td><td>C4-C5</td></tr>
+          <tr><td>🎨 Kreasi &amp; Produksi</td><td>Membuat, merancang, menghasilkan karya</td><td>C6</td></tr>
+          <tr><td>💭 Refleksi Diri</td><td>Penilaian diri, jurnal belajar</td><td>—</td></tr>
+          <tr><td>📊 Rubrik Penilaian</td><td>Kriteria penilaian yang transparan</td><td>—</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// SISTEM KEAMANAN v5 — 50 PASSWORD/MAPEL + BINDING NOMOR HP
+// Dibuat oleh: CIPTO KUSWINADI | 082285273744
+// ═══════════════════════════════════════════════════════════════════════
+
+// ── SALT INTERNAL ────────────────────────────────────────────────────
+const _S = [82,80,80,77,95,83,69,67,85,82,69,95,50,48,50,53].map(c=>String.fromCharCode(c)).join('');
+
+// ── FUNGSI HASH ───────────────────────────────────────────────────────
+function _h(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h*0x1000193)>>>0;}return h.toString(16).toUpperCase().padStart(8,'0');}
+function _e(s){return btoa(unescape(encodeURIComponent(s)));}
+function _d(s){try{return decodeURIComponent(escape(atob(s)));}catch(e){return null;}}
+
+// ── NORMALKAN NOMOR HP ────────────────────────────────────────────────
+function normalHP(hp){
+  let n=(hp||'').replace(/[\s\-\.]/g,'');
+  if(n.startsWith('+62'))n='0'+n.slice(3);
+  if(n.startsWith('62')&&n.length>=11)n='0'+n.slice(2);
+  return n;
+}
+
+// ── DATABASE 50 PASSWORD PER MAPEL ───────────────────────────────────
+// Format: hk(key) → enc({m,n,a,x})
+// Kode mapel disingkat 4 karakter, nomor urut 01–50
+const _KDB = (function(){
+  function enc(m,n,a,x){return _e(JSON.stringify({m,n,a,x}));}
+  function hk(k){return _h(k.trim().toUpperCase()+_S);}
+  const X='20260630'; // expiry semua
+  const MX='20271231';
+  const db={};
+  // Helper: isi 50 password untuk satu mapel
+  function isi(prefix, mapel){
+    const sufiks=[
+      'A1B2','C3D4','E5F6','G7H8','J9K1','L2M3','N4P5','Q6R7','S8T9','U1V2',
+      'W3X4','Y5Z6','A7B8','C9D1','E2F3','G4H5','J6K7','L8M9','N1P2','Q3R4',
+      'S5T6','U7V8','W9X1','Y2Z3','A4B5','C6D7','E8F9','G1H2','J3K4','L5M6',
+      'N7P8','Q9R1','S2T3','U4V5','W6X7','Y8Z9','A3B4','C5D6','E7F8','G9H1',
+      'J2K3','L4M5','N6P7','Q8R9','S1T2','U3V4','W5X6','Y7Z8','A9B1','C2D3'
+    ];
+    sufiks.forEach((sf,i)=>{
+      const no=String(i+1).padStart(2,'0');
+      const key=`${prefix}-${no}-${sf}`;
+      const nama=`${prefix}-${no}`;
+      db[hk(key)]=enc(mapel,nama,1,X);
+    });
+  }
+  // ── BAHASA & SASTRA ──
+  isi('BIND',  'Bahasa Indonesia');
+  isi('BING',  'Bahasa Inggris');
+  isi('BJAW',  'Bahasa Jawa / Bahasa Daerah');
+  // ── MIPA ──
+  isi('MTK0',  'Matematika');
+  isi('IPA0',  'IPA (Sains)');
+  isi('FIS0',  'Fisika');
+  isi('KIM0',  'Kimia');
+  isi('BIO0',  'Biologi');
+  // ── ILMU SOSIAL ──
+  isi('IPS0',  'IPS (Ilmu Pengetahuan Sosial)');
+  isi('PKN0',  'PPKn / Pendidikan Pancasila');
+  isi('SEJ0',  'Sejarah');
+  isi('GEO0',  'Geografi');
+  isi('EKO0',  'Ekonomi');
+  isi('SOS0',  'Sosiologi');
+  // ── SENI & TEKNOLOGI ──
+  isi('SBD0',  'Seni Budaya');
+  isi('PJOK',  'Pendidikan Jasmani Olahraga dan Kesehatan (PJOK)');
+  isi('INF0',  'Informatika');
+  isi('PKY0',  'Prakarya');
+  // ── AGAMA ──
+  isi('PAI0',  'Pendidikan Agama Islam dan Budi Pekerti');
+  isi('PAK0',  'Pendidikan Agama Kristen dan Budi Pekerti');
+  isi('PKAT',  'Pendidikan Agama Katolik');
+  // ── MASTER (1 key) ──
+  db[hk('MSTR-CIPT-2025-Z9Y0')]=enc('__master__','Pengembang',1,MX);
+  return db;
+})();
+
+// ── LOOKUP KEY ────────────────────────────────────────────────────────
+function _lookupKey(rawInput){
+  const clean=rawInput.trim().toUpperCase();
+  const hash=_h(clean+_S);
+  const enc=_KDB[hash];
+  if(!enc)return null;
+  try{return JSON.parse(_d(enc));}catch(e){return null;}
+}
+
+// ── CEK EXPIRY ────────────────────────────────────────────────────────
+function _cekExpiry(x){
+  if(!x||x.length!==8)return true;
+  const today=new Date();
+  const tStr=today.getFullYear().toString()+String(today.getMonth()+1).padStart(2,'0')+String(today.getDate()).padStart(2,'0');
+  return tStr<=x;
+}
+
+// ── KONFIGURASI ───────────────────────────────────────────────────────
+const PW_CONFIG={
+  mapelPasswords:{
+    'Bahasa Indonesia':'__sk__','Bahasa Inggris':'__sk__','Bahasa Jawa / Bahasa Daerah':'__sk__',
+    'Matematika':'__sk__','IPA (Sains)':'__sk__','Fisika':'__sk__','Kimia':'__sk__','Biologi':'__sk__',
+    'IPS (Ilmu Pengetahuan Sosial)':'__sk__','PPKn / Pendidikan Pancasila':'__sk__',
+    'Sejarah':'__sk__','Geografi':'__sk__','Ekonomi':'__sk__','Sosiologi':'__sk__',
+    'Seni Budaya':'__sk__','Pendidikan Jasmani Olahraga dan Kesehatan (PJOK)':'__sk__',
+    'Informatika':'__sk__','Prakarya':'__sk__',
+    'Pendidikan Agama Islam dan Budi Pekerti':'__sk__',
+    'Pendidikan Agama Kristen dan Budi Pekerti':'__sk__',
+    'Pendidikan Agama Katolik':'__sk__',
+  },
+  maxAttempts:3,
+  lockDuration:60,
+  sessionKey:'rppm_auth_v5',
+  hpBindKey:'rppm_hp_bind_v5',  // localStorage: {hashKey: hashHP}
+};
+
+// ── State auth ────────────────────────────────────────────────────────
+let pwState={
+  selectedMapel:'',attempts:0,locked:false,lockTimer:null,
+  unlockedMapel:new Set(),masterUnlocked:false,penggunaAktif:'',
+};
+
+// ── Hash nomor HP (untuk privasi, jangan simpan plain) ────────────────
+function _hashHP(hp){return _h(normalHP(hp)+_S);}
+
+// ── Validasi Serial Key + HP ──────────────────────────────────────────
+function validasiSerialKey(rawInput, hpRaw){
+  const info=_lookupKey(rawInput);
+  if(!info)        return{ok:false,alasan:'tidak_ditemukan'};
+  if(!info.a)      return{ok:false,alasan:'dicabut',nama:info.n};
+  if(!_cekExpiry(info.x)) return{ok:false,alasan:'expired',nama:info.n,expiry:info.x};
+
+  // Wajib HP untuk non-master
+  const hp=normalHP(hpRaw||'');
+  if(info.m!=='__master__'){
+    if(!hp||hp.length<9||hp.length>14||!hp.startsWith('0')){
+      return{ok:false,alasan:'hp_tidak_valid'};
+    }
+    // Cek binding HP
+    const clean=rawInput.trim().toUpperCase();
+    const keyHash=_h(clean+_S);
+    const hpHash=_hashHP(hp);
+    try{
+      const raw=localStorage.getItem(PW_CONFIG.hpBindKey);
+      const db=raw?JSON.parse(raw):{};
+      if(db[keyHash]){
+        // Sudah terdaftar — cocokkan
+        if(db[keyHash]!==hpHash){
+          return{ok:false,alasan:'hp_lain',nama:info.n};
+        }
+      }
+    }catch(e){}
+  }
+  return{ok:true,key:rawInput.trim().toUpperCase(),info,hp};
+}
+
+// ── Daftarkan HP ke password ini ──────────────────────────────────────
+function daftarkanHP(rawKey, hp){
+  if(!hp) return;
+  const keyHash=_h(rawKey.trim().toUpperCase()+_S);
+  const hpHash=_hashHP(hp);
+  try{
+    const raw=localStorage.getItem(PW_CONFIG.hpBindKey);
+    const db=raw?JSON.parse(raw):{};
+    if(!db[keyHash]){
+      db[keyHash]=hpHash;
+      localStorage.setItem(PW_CONFIG.hpBindKey,JSON.stringify(db));
+    }
+  }catch(e){}
+}
+
+// ── Inisialisasi — cek session ────────────────────────────────────────
+(function initAuth(){
+  try{
+    const saved=sessionStorage.getItem(PW_CONFIG.sessionKey);
+    if(saved){
+      const data=JSON.parse(_d(saved));
+      if(data&&data.master){
+        pwState.masterUnlocked=true;
+        pwState.unlockedMapel=new Set(Object.keys(PW_CONFIG.mapelPasswords));
+        pwState.penggunaAktif=data.nama||'';
+        document.getElementById('pw-overlay').classList.add('hidden');
+        return;
+      }
+      if(data&&data.mapel&&Array.isArray(data.mapel)){
+        data.mapel.forEach(m=>pwState.unlockedMapel.add(m));
+        pwState.penggunaAktif=data.nama||'';
+      }
+    }
+  }catch(e){}
+  setTimeout(()=>{const f=document.getElementById('pw-mapel-select');if(f)f.focus();},200);
+  refreshUnlockedList();
+})();
+
+function pwSaveSession(){
+  try{
+    const data=pwState.masterUnlocked
+      ?{master:true,nama:pwState.penggunaAktif}
+      :{mapel:[...pwState.unlockedMapel],nama:pwState.penggunaAktif};
+    sessionStorage.setItem(PW_CONFIG.sessionKey,_e(JSON.stringify(data)));
+  }catch(e){}
+}
+
+// ── Step 1: Pilih Mapel ───────────────────────────────────────────────
+function pwPilihMapel(){
+  const sel=document.getElementById('pw-mapel-select');
+  const val=sel.value;
+  const btn=document.getElementById('pw-btn-lanjut');
+  if(!val){btn.disabled=true;btn.style.opacity='.5';return;}
+  btn.disabled=false;btn.style.opacity='1';
+  if(val==='__master__'&&pwState.masterUnlocked){pwTutupOverlay();return;}
+  if(val!=='__master__'&&pwState.unlockedMapel.has(val)){pwSetMapelAktif(val);pwTutupOverlay();return;}
+}
+
+function pwLanjutStep2(){
+  const sel=document.getElementById('pw-mapel-select');
+  const val=sel.value;
+  if(!val)return;
+  if(val==='__master__'&&pwState.masterUnlocked){pwTutupOverlay();return;}
+  if(val!=='__master__'&&pwState.unlockedMapel.has(val)){pwSetMapelAktif(val);pwTutupOverlay();return;}
+  pwState.selectedMapel=val;
+  pwState.attempts=0;
+  document.getElementById('pw-mapel-badge').textContent=val==='__master__'?'🔑 Akses Master':'📚 '+val;
+  const field=document.getElementById('pw-field');
+  field.placeholder='Masukkan serial key Anda...';
+  field.style.letterSpacing='2px';
+  // Tampilkan/sembunyikan field HP
+  const hpWrap=document.querySelector('.pw-hp-wrap');
+  if(hpWrap) hpWrap.style.display=(val==='__master__')?'none':'block';
+  const hintEl=document.getElementById('pw-hint');
+  hintEl.textContent='💡 Format: XXXX-XX-XXXX — hubungi pengembang jika belum punya key';
+  hintEl.classList.add('show');
+  document.getElementById('pw-step1').style.display='none';
+  document.getElementById('pw-step2').style.display='block';
+  const hpField=document.getElementById('pw-hp-field');
+  setTimeout(()=>{if(hpField&&val!=='__master__')hpField.focus();else field.focus();},100);
+}
+
+function pwKembali(){
+  document.getElementById('pw-step2').style.display='none';
+  document.getElementById('pw-step1').style.display='block';
+  document.getElementById('pw-field').value='';
+  const hpF=document.getElementById('pw-hp-field');
+  if(hpF) hpF.value='';
+  document.getElementById('pw-error').classList.remove('show');
+  document.getElementById('pw-att').textContent='';
+  pwState.attempts=0;
+  if(pwState.locked){clearInterval(pwState.lockTimer);pwState.locked=false;document.getElementById('pw-lock').classList.remove('show');}
+}
+
+// ── Step 2: Cek Serial Key + HP ───────────────────────────────────────
+function cekPassword(){
+  if(pwState.locked)return;
+  const input=document.getElementById('pw-field').value.trim();
+  const hpRaw=(document.getElementById('pw-hp-field')||{}).value||'';
+  if(!input){goyang();return;}
+
+  // Wajib HP jika bukan master
+  if(pwState.selectedMapel!=='__master__'&&!normalHP(hpRaw)){
+    document.getElementById('pw-error').classList.add('show');
+    document.getElementById('pw-error-msg').textContent='Nomor HP wajib diisi.';
+    document.getElementById('pw-hp-field').focus();
+    return;
+  }
+
+  const hasil=validasiSerialKey(input, hpRaw);
+
+  if(hasil.ok){
+    const info=hasil.info;
+    const mapelKey=info.m;
+
+    // Cek mapel cocok (kecuali master)
+    if(mapelKey!=='__master__'&&mapelKey!==pwState.selectedMapel){
+      pwState.attempts++;
+      goyang();
+      document.getElementById('pw-field').value='';
+      document.getElementById('pw-error').classList.add('show');
+      const sisa=PW_CONFIG.maxAttempts-pwState.attempts;
+      document.getElementById('pw-error-msg').textContent='Serial key ini bukan untuk mapel yang dipilih. Sisa: '+sisa;
+      document.getElementById('pw-att').textContent='Percobaan '+pwState.attempts+'/'+PW_CONFIG.maxAttempts;
+      if(pwState.attempts>=PW_CONFIG.maxAttempts)mulaiKunci();
+      return;
+    }
+
+    // ✅ Valid — daftarkan HP & buka
+    daftarkanHP(hasil.key, hasil.hp);
+    pwState.penggunaAktif=info.n;
+    document.getElementById('pw-field').value='';
+    document.getElementById('pw-error').classList.remove('show');
+
+    if(mapelKey==='__master__'){
+      pwState.masterUnlocked=true;
+      pwState.unlockedMapel=new Set(Object.keys(PW_CONFIG.mapelPasswords));
+      pwSetMapelAktif('');
+    }else{
+      pwState.unlockedMapel.add(mapelKey);
+      pwSetMapelAktif(mapelKey);
+    }
+    pwSaveSession();
+    pwTutupOverlay();
+    setTimeout(()=>{const b=document.getElementById('mapel-badge-header');if(b)b.title='Login: '+info.n;},500);
+
+  }else{
+    pwState.attempts++;
+    goyang();
+    document.getElementById('pw-field').value='';
+    document.getElementById('pw-error').classList.add('show');
+    const sisa=PW_CONFIG.maxAttempts-pwState.attempts;
+    let pesan='';
+    if     (hasil.alasan==='tidak_ditemukan') pesan='Serial key tidak dikenali. Sisa percobaan: '+sisa;
+    else if(hasil.alasan==='dicabut')         pesan='Key "'+hasil.nama+'" telah dicabut. Hubungi pengembang.';
+    else if(hasil.alasan==='expired')         pesan='Key sudah kadaluarsa ('+hasil.expiry.slice(0,4)+'/'+hasil.expiry.slice(4,6)+'/'+hasil.expiry.slice(6,8)+'). Perbarui ke pengembang.';
+    else if(hasil.alasan==='hp_tidak_valid')  pesan='Nomor HP tidak valid. Gunakan format 08xxxxxxxxxx.';
+    else if(hasil.alasan==='hp_lain')         pesan='⛔ Password ini sudah terdaftar untuk nomor HP lain. Hubungi: 082285273744';
+    document.getElementById('pw-error-msg').textContent=pesan;
+    document.getElementById('pw-att').textContent='Percobaan '+pwState.attempts+'/'+PW_CONFIG.maxAttempts;
+    if(pwState.attempts>=PW_CONFIG.maxAttempts)mulaiKunci();
+  }
+}
+
+function mulaiKunci() {
+  pwState.locked=true;
+  const field=document.getElementById('pw-field');
+  const btn=document.querySelector('.pw-btn');
+  field.disabled=true;btn.disabled=true;btn.style.opacity='.5';
+  document.getElementById('pw-error').classList.remove('show');
+  document.getElementById('pw-lock').classList.add('show');
+  let sisa=PW_CONFIG.lockDuration;
+  document.getElementById('pw-countdown').textContent=sisa;
+  pwState.lockTimer=setInterval(()=>{
+    sisa--;
+    document.getElementById('pw-countdown').textContent=sisa;
+    if(sisa<=0){
+      clearInterval(pwState.lockTimer);pwState.locked=false;pwState.attempts=0;
+      field.disabled=false;btn.disabled=false;btn.style.opacity='1';
+      document.getElementById('pw-lock').classList.remove('show');
+      document.getElementById('pw-att').textContent='';field.focus();
+    }
+  },1000);
+}
+
+function pwSetMapelAktif(mapel) {
+  if(mapel&&mapel!=='__master__'){
+    const sel=document.getElementById('mapel');
+    if(sel){sel.value=mapel;onMapelChange();}
+    const badge=document.getElementById('mapel-badge-header');
+    if(badge){badge.textContent='🔓 '+mapel;badge.style.display='inline-block';}
+  } else if(pwState.masterUnlocked){
+    const badge=document.getElementById('mapel-badge-header');
+    if(badge){badge.textContent='🔑 Akses Master';badge.style.display='inline-block';}
+  }
+}
+
+function pwTutupOverlay() {
+  refreshUnlockedList();
+  const overlay=document.getElementById('pw-overlay');
+  overlay.style.transition='opacity .4s';overlay.style.opacity='0';
+  setTimeout(()=>overlay.classList.add('hidden'),400);
+}
+
+function refreshUnlockedList() {
+  const list=document.getElementById('pw-unlocked-list');
+  const wrap=document.getElementById('pw-unlocked-wrap');
+  if(!list||!wrap)return;
+  const items=[...pwState.unlockedMapel];
+  if(items.length===0&&!pwState.masterUnlocked){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  list.innerHTML=pwState.masterUnlocked
+    ?'<div class="pw-unlocked-item">✅ Akses Master — Semua Mapel Terbuka</div>'
+    :items.map(m=>`<div class="pw-unlocked-item">✅ ${m}</div>`).join('');
+}
+
+function togglePwVis() {
+  const field=document.getElementById('pw-field');
+  const eye=document.getElementById('pw-eye');
+  field.type=field.type==='password'?'text':'password';
+  eye.textContent=field.type==='password'?'👁️':'🙈';
+}
+
+// Aktifkan tombol lanjut saat select berubah
+document.addEventListener('DOMContentLoaded', () => {
+  const sel=document.getElementById('pw-mapel-select');
+  if(sel)sel.addEventListener('change',()=>{
+    const btn=document.getElementById('pw-btn-lanjut');
+    btn.disabled=!sel.value;btn.style.opacity=sel.value?'1':'.5';
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// VALIDASI MAPEL — cek izin sebelum generate
+// ═══════════════════════════════════════════════════════════════════════
+function cekIzinMapel(mapel) {
+  if (pwState.masterUnlocked) return true;
+  if (pwState.unlockedMapel.has(mapel)) return true;
+  // Belum di-unlock → tampilkan overlay kembali dengan mapel tersebut dipilih
+  const overlay = document.getElementById('pw-overlay');
+  overlay.classList.remove('hidden');
+  overlay.style.opacity = '1';
+  overlay.style.transition = '';
+  // Reset ke step 1, pilih mapel yang sesuai
+  document.getElementById('pw-step2').style.display = 'none';
+  document.getElementById('pw-step1').style.display = 'block';
+  const pwSel = document.getElementById('pw-mapel-select');
+  if (pwSel) pwSel.value = mapel;
+  document.getElementById('pw-btn-lanjut').disabled = false;
+  document.getElementById('pw-btn-lanjut').style.opacity = '1';
+  refreshUnlockedList();
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// DATA PEDAGOGIK
+// ═══════════════════════════════════════════════════════════════════════
+const PEDAGOGIK = {
+  genre:{id:'genre',nama:'Pedagogik Genre',singkat:'PG',icon:'📖',warna:'#1d4ed8',bgWarna:'#dbeafe',deskripsi:'Literasi teks bertahap: BKoF → MoT → JCoT → ICoT → LRT',rekomendasiMapel:['Bahasa Indonesia','Bahasa Inggris','Bahasa Jawa / Bahasa Daerah'],sintak:[{id:'bkof',kode:'BKoF',nama:'Membangun Pengetahuan Latar & Konteks Teks',label:'Membangun pengetahuan latar, konteks sosial-budaya, dan kosakata kunci teks',warna:'#1d4ed8',bg:'#dbeafe'},{id:'mot',kode:'MoT',nama:'Menelaah & Menganalisis Model Teks Genre',label:'Menganalisis & menelaah model teks: struktur generik, fitur bahasa, tujuan komunikatif',warna:'#15803d',bg:'#dcfce7'},{id:'jcot',kode:'JCoT',nama:'Mengonstruksi Teks Bersama secara Terbimbing',label:'Mengonstruksi teks baru sesuai genre secara terbimbing bersama guru dan kelompok',warna:'#854d0e',bg:'#fef9c3'},{id:'icot',kode:'ICoT',nama:'Memproduksi Teks Secara Mandiri & Orisinal',label:'Memproduksi teks genre secara mandiri, menyunting, dan mempublikasikan',warna:'#9d174d',bg:'#fce7f3'},{id:'lrt',kode:'LRT',nama:'Menghubungkan Teks Lintas Konteks & Genre',label:'Membandingkan & menghubungkan teks lintas konteks, genre, dan situasi komunikasi',warna:'#6b21a8',bg:'#f3e8ff'}]},
+  inkuiri:{id:'inkuiri',nama:'Inkuiri Ilmiah',singkat:'PBI',icon:'🔬',warna:'#0369a1',bgWarna:'#e0f2fe',deskripsi:'Penyelidikan saintifik: Orientasi → Perumusan → Penyelidikan → Pengolahan Data → Komunikasi Ilmiah',rekomendasiMapel:['IPA (Sains)','Fisika','Kimia','Biologi','Matematika','IPS (Ilmu Pengetahuan Sosial)','Geografi'],sintak:[{id:'ori',kode:'Orientasi',nama:'Orientasi Fenomena & Stimulasi Rasa Ingin Tahu',label:'Mengamati fenomena alam/data, merumuskan pertanyaan ilmiah yang dapat diselidiki',warna:'#0369a1',bg:'#e0f2fe'},{id:'rum',kode:'Perumusan',nama:'Perumusan Masalah, Hipotesis & Rancangan Penyelidikan',label:'Merumuskan hipotesis, mengidentifikasi variabel, dan merancang prosedur penyelidikan',warna:'#0f766e',bg:'#ccfbf1'},{id:'sel',kode:'Penyelidikan',nama:'Penyelidikan, Percobaan & Pengumpulan Data Empiris',label:'Melaksanakan eksperimen/observasi secara sistematis dan mengumpulkan data akurat',warna:'#7c3aed',bg:'#ede9fe'},{id:'ana',kode:'Pengolahan Data',nama:'Pengolahan, Analisis Data & Penarikan Kesimpulan',label:'Mengolah data, menganalisis pola/tren, menguji hipotesis, dan menyimpulkan temuan',warna:'#b45309',bg:'#fef3c7'},{id:'kom',kode:'Komunikasi Ilmiah',nama:'Komunikasi, Generalisasi & Penerapan Temuan',label:'Menyajikan laporan ilmiah, mendiskusikan implikasi temuan, dan menggeneralisasi konsep',warna:'#be123c',bg:'#ffe4e6'}]},
+  masalah:{id:'masalah',nama:'Berbasis Masalah',singkat:'PBM',icon:'🧩',warna:'#15803d',bgWarna:'#dcfce7',deskripsi:'Pemecahan masalah autentik: Klarifikasi → Curah Pendapat → Pengumpulan Info → Pengembangan Solusi → Presentasi & Refleksi',rekomendasiMapel:['Matematika','IPA (Sains)','IPS (Ilmu Pengetahuan Sosial)','Ekonomi','PPKn / Pendidikan Pancasila','Informatika','Sosiologi'],sintak:[{id:'orm',kode:'Klarifikasi Masalah',nama:'Klarifikasi & Orientasi pada Masalah Autentik',label:'Memahami, mendefinisikan, dan menganalisis komponen masalah nyata secara menyeluruh',warna:'#15803d',bg:'#dcfce7'},{id:'org',kode:'Curah Pendapat',nama:'Curah Pendapat, Hipotesis Awal & Pengorganisasian',label:'Mengidentifikasi what-we-know/need-to-know, menyusun strategi, dan membagi peran',warna:'#0284c7',bg:'#e0f2fe'},{id:'inv',kode:'Pengumpulan Informasi',nama:'Pengumpulan, Seleksi & Analisis Informasi',label:'Mengumpulkan data dan fakta relevan dari berbagai sumber untuk membangun solusi kuat',warna:'#7c3aed',bg:'#ede9fe'},{id:'kar',kode:'Pengembangan Solusi',nama:'Pengembangan, Penyusunan & Validasi Solusi',label:'Merancang, menyusun, menguji, dan menyempurnakan solusi berdasarkan bukti',warna:'#c2410c',bg:'#ffedd5'},{id:'eva',kode:'Presentasi & Refleksi',nama:'Presentasi Solusi, Evaluasi & Refleksi Pembelajaran',label:'Mempresentasikan solusi, mengevaluasi efektivitasnya, dan merefleksikan proses berpikir',warna:'#be123c',bg:'#ffe4e6'}]},
+  proyek:{id:'proyek',nama:'Berbasis Proyek',singkat:'PBP',icon:'🛠️',warna:'#b45309',bgWarna:'#fef3c7',deskripsi:'Produksi karya nyata: Penentuan → Perancangan → Pelaksanaan → Pemantauan & Revisi → Pameran & Apresiasi',rekomendasiMapel:['Prakarya','Informatika','Seni Budaya','IPS (Ilmu Pengetahuan Sosial)','Bahasa Indonesia','Bahasa Inggris'],sintak:[{id:'pen',kode:'Penentuan Proyek',nama:'Penentuan Proyek, Produk & Pertanyaan Esensial',label:'Menetapkan tema proyek, produk akhir yang akan dihasilkan, dan kriteria keberhasilan',warna:'#b45309',bg:'#fef3c7'},{id:'prc',kode:'Perancangan',nama:'Perancangan Desain, Jadwal & Pembagian Peran',label:'Merancang blueprint/prototipe produk, menyusun jadwal kerja, dan membagi tanggung jawab tim',warna:'#0369a1',bg:'#e0f2fe'},{id:'prj',kode:'Pelaksanaan',nama:'Pelaksanaan, Pembuatan & Dokumentasi Produk',label:'Mengerjakan proyek sesuai rancangan, menerapkan teknik, dan mendokumentasikan proses',warna:'#15803d',bg:'#dcfce7'},{id:'mon',kode:'Pemantauan & Revisi',nama:'Pemantauan Kemajuan, Pengujian & Revisi Produk',label:'Memantau progres, menguji kualitas produk, merespons umpan balik, dan melakukan revisi',warna:'#7c3aed',bg:'#ede9fe'},{id:'pub',kode:'Pameran & Apresiasi',nama:'Pameran Produk, Evaluasi Publik & Apresiasi',label:'Mempublikasikan/memamerkan produk, menerima umpan balik audiens, dan merefleksikan berkarya',warna:'#be123c',bg:'#ffe4e6'}]},
+  nilai:{id:'nilai',nama:'Pendidikan Nilai & Karakter',singkat:'PNK',icon:'💎',warna:'#9d174d',bgWarna:'#fce7f3',deskripsi:'Internalisasi nilai: Stimulasi → Pengkajian → Refleksi Personal → Komitmen & Aksi → Evaluasi Pertumbuhan',rekomendasiMapel:['Pendidikan Agama Islam dan Budi Pekerti','Pendidikan Agama Kristen dan Budi Pekerti','Pendidikan Agama Katolik','PPKn / Pendidikan Pancasila','Seni Budaya','Sosiologi','Sejarah'],sintak:[{id:'kes',kode:'Stimulasi Nilai',nama:'Stimulasi & Penyadaran Nilai melalui Pengalaman Nyata',label:'Membangkitkan kesadaran dan kepekaan terhadap nilai melalui kisah, kasus, dan stimulus',warna:'#9d174d',bg:'#fce7f3'},{id:'eks',kode:'Pengkajian Nilai',nama:'Pengkajian, Analisis & Eksplorasi Nilai dari Berbagai Perspektif',label:'Mengkaji nilai dari sumber normatif, kasus nyata, dan perspektif agama/budaya/hukum',warna:'#7c3aed',bg:'#ede9fe'},{id:'int',kode:'Refleksi Personal',nama:'Refleksi Personal, Dialog Nilai & Internalisasi',label:'Merenungkan nilai secara mendalam, mendialogkan dengan pengalaman pribadi, menginternalisasi',warna:'#0369a1',bg:'#e0f2fe'},{id:'akt',kode:'Komitmen & Aksi',nama:'Komitmen, Perencanaan & Aktualisasi Nilai dalam Tindakan',label:'Merancang dan melaksanakan aksi nyata untuk mewujudkan nilai dalam kehidupan sehari-hari',warna:'#15803d',bg:'#dcfce7'},{id:'evd',kode:'Evaluasi Pertumbuhan',nama:'Evaluasi Pertumbuhan Karakter & Perencanaan Pengembangan Diri',label:'Menilai perkembangan karakter, merayakan kemajuan, dan merencanakan peningkatan berkelanjutan',warna:'#b45309',bg:'#fef3c7'}]},
+  gerak:{id:'gerak',nama:'Keterampilan Gerak',singkat:'PKG',icon:'🏃',warna:'#0f766e',bgWarna:'#ccfbf1',deskripsi:'Penguasaan gerak: Pemahaman Konsep → Pengamatan Model → Latihan Teknik → Penampilan & Bermain → Evaluasi & Kebugaran',rekomendasiMapel:['Pendidikan Jasmani Olahraga dan Kesehatan (PJOK)'],sintak:[{id:'kon',kode:'Pemahaman Konsep',nama:'Pemahaman Konsep, Peraturan & Prinsip Biomekanika Gerak',label:'Memahami konsep gerak, peraturan cabang olahraga, manfaat, dan prinsip biomekanika',warna:'#0f766e',bg:'#ccfbf1'},{id:'dem',kode:'Pengamatan Model',nama:'Pengamatan & Analisis Kritis Gerakan Teknik yang Benar',label:'Mengamati demonstrasi teknik, menganalisis tahapan gerak, dan mengidentifikasi unsur kunci',warna:'#0369a1',bg:'#e0f2fe'},{id:'lat',kode:'Latihan Teknik',nama:'Latihan Teknik Terbimbing, Drill & Umpan Balik Korektif',label:'Berlatih teknik secara sistematis, menerima koreksi, dan meningkatkan kualitas gerak',warna:'#7c3aed',bg:'#ede9fe'},{id:'ter',kode:'Penampilan & Bermain',nama:'Penampilan Teknik dalam Situasi Permainan/Perlombaan Nyata',label:'Menerapkan teknik dan strategi dalam konteks permainan nyata dengan menjunjung sportivitas',warna:'#15803d',bg:'#dcfce7'},{id:'ref',kode:'Evaluasi & Kebugaran',nama:'Evaluasi Performa, Pendinginan & Koneksi Kesehatan',label:'Mengevaluasi performa teknik, menghubungkan aktivitas fisik dengan kebugaran dan kesehatan',warna:'#be123c',bg:'#ffe4e6'}]},
+};
+
+const MAPEL_DEFAULT_PED = {
+  'Bahasa Indonesia':'genre','Bahasa Inggris':'genre','Bahasa Jawa / Bahasa Daerah':'genre',
+  'Matematika':'masalah','IPA (Sains)':'inkuiri','Fisika':'inkuiri','Kimia':'inkuiri','Biologi':'inkuiri',
+  'IPS (Ilmu Pengetahuan Sosial)':'masalah','PPKn / Pendidikan Pancasila':'nilai',
+  'Sejarah':'nilai','Geografi':'inkuiri','Ekonomi':'masalah','Sosiologi':'masalah',
+  'Seni Budaya':'proyek','Pendidikan Jasmani Olahraga dan Kesehatan (PJOK)':'gerak',
+  'Informatika':'proyek','Prakarya':'proyek',
+  'Pendidikan Agama Islam dan Budi Pekerti':'nilai',
+  'Pendidikan Agama Kristen dan Budi Pekerti':'nilai',
+  'Pendidikan Agama Katolik':'nilai',
+};
+
+const PENGALAMAN_BELAJAR = {
+  bkof:'Membangun Pengetahuan Latar & Konteks Teks',mot:'Menelaah & Menganalisis Model Teks Genre',
+  jcot:'Mengonstruksi Teks Bersama (Terbimbing)',icot:'Memproduksi Teks Secara Mandiri',
+  lrt:'Menghubungkan Teks Lintas Konteks',ori:'Mengamati Fenomena & Merumuskan Pertanyaan Ilmiah',
+  rum:'Merumuskan Hipotesis & Merancang Penyelidikan',sel:'Melaksanakan Penyelidikan & Mengumpulkan Data',
+  ana:'Mengolah Data & Menarik Kesimpulan Ilmiah',kom:'Mengomunikasikan & Menggeneralisasi Temuan',
+  orm:'Mengklarifikasi & Menganalisis Masalah Autentik',org:'Mencurahkan Pendapat & Mengorganisasi Strategi',
+  inv:'Mengumpulkan & Menganalisis Informasi',kar:'Mengembangkan & Memvalidasi Solusi',
+  eva:'Mempresentasikan Solusi & Merefleksikan Proses',pen:'Menentukan Proyek, Produk & Pertanyaan Esensial',
+  prc:'Merancang Desain, Jadwal & Pembagian Peran Tim',prj:'Melaksanakan Produksi & Mendokumentasikan Proses',
+  mon:'Memantau Kemajuan, Menguji & Merevisi Produk',pub:'Memamerkan Produk & Merefleksikan Proses Berkarya',
+  kes:'Menstimulasi Kesadaran & Kepekaan Nilai',eks:'Mengkaji & Menganalisis Nilai dari Berbagai Sumber',
+  int:'Menginternalisasi Nilai Melalui Refleksi Personal',akt:'Berkomitmen & Mengaktualisasikan Nilai dalam Aksi',
+  evd:'Mengevaluasi Pertumbuhan Karakter & Merencanakan Diri',kon:'Memahami Konsep, Peraturan & Prinsip Biomekanika',
+  dem:'Mengamati & Menganalisis Teknik Gerakan Model',lat:'Berlatih Teknik Secara Terbimbing & Terstruktur',
+  ter:'Menampilkan Teknik dalam Situasi Permainan Nyata',ref:'Mengevaluasi Performa & Menghubungkan dengan Kebugaran',
+};
+
+function getPengalamanBelajar(id){return PENGALAMAN_BELAJAR[id]||'Kegiatan Pembelajaran Aktif';}
+
+// ─── SINTAK KONTEKSTUAL ──────────────────────────────────────────────
+// Mengubah label sintak generik menjadi kalimat yang sesuai topik/tujuan pembelajaran
+function getSintakKontekstual(ped, sintakKode, sub) {
+  if (!sub || !sintakKode) return sintakKode;
+  const pedObj = PEDAGOGIK[ped];
+  if (!pedObj) return sintakKode;
+
+  // Template kalimat per sintak per pendekatan
+  const templateMap = {
+    masalah: {
+      'Klarifikasi Masalah':    `Mengklarifikasi masalah "${sub}" secara menyeluruh`,
+      'Curah Pendapat':         `Mencurahkan ide dan gagasan solusi "${sub}" secara kolaboratif`,
+      'Pengumpulan Informasi':  `Mengumpulkan data & fakta untuk memecahkan masalah "${sub}"`,
+      'Pengembangan Solusi':    `Mengembangkan & memvalidasi solusi terbaik untuk "${sub}"`,
+      'Presentasi & Refleksi':  `Mempresentasikan solusi & merefleksikan proses belajar "${sub}"`,
+    },
+    inkuiri: {
+      'Orientasi':              `Mengamati fenomena & merumuskan pertanyaan ilmiah tentang "${sub}"`,
+      'Perumusan':              `Merumuskan hipotesis & merancang penyelidikan "${sub}"`,
+      'Penyelidikan':           `Melaksanakan penyelidikan empiris tentang "${sub}"`,
+      'Pengolahan Data':        `Mengolah & menganalisis data hasil penyelidikan "${sub}"`,
+      'Komunikasi Ilmiah':      `Mengomunikasikan & menggeneralisasi temuan "${sub}"`,
+    },
+    genre: {
+      'BKoF':   `Membangun pengetahuan latar & konteks teks "${sub}"`,
+      'MoT':    `Menelaah & menganalisis model teks genre "${sub}"`,
+      'JCoT':   `Mengonstruksi teks bersama secara terbimbing tentang "${sub}"`,
+      'ICoT':   `Memproduksi teks "${sub}" secara mandiri & orisinal`,
+      'LRT':    `Menghubungkan teks "${sub}" lintas konteks & genre`,
+    },
+    proyek: {
+      'Penentuan Proyek':       `Menentukan proyek & pertanyaan esensial "${sub}"`,
+      'Perancangan':            `Merancang desain, jadwal & peran dalam proyek "${sub}"`,
+      'Pelaksanaan':            `Melaksanakan & mendokumentasikan produksi "${sub}"`,
+      'Pemantauan & Revisi':    `Memantau kemajuan & merevisi produk "${sub}"`,
+      'Pameran & Apresiasi':    `Memamerkan & merefleksikan produk proyek "${sub}"`,
+    },
+    nilai: {
+      'Stimulasi Nilai':        `Menstimulasi kesadaran nilai melalui konteks "${sub}"`,
+      'Pengkajian Nilai':       `Mengkaji & menganalisis nilai dalam "${sub}" dari berbagai perspektif`,
+      'Refleksi Personal':      `Merefleksikan & menginternalisasi nilai dari "${sub}" secara personal`,
+      'Komitmen & Aksi':        `Berkomitmen & mengaktualisasikan nilai "${sub}" dalam tindakan nyata`,
+      'Evaluasi Pertumbuhan':   `Mengevaluasi pertumbuhan karakter melalui pembelajaran "${sub}"`,
+    },
+    gerak: {
+      'Pemahaman Konsep':       `Memahami konsep & prinsip gerak dalam "${sub}"`,
+      'Pengamatan Model':       `Mengamati & menganalisis teknik gerakan "${sub}"`,
+      'Latihan Teknik':         `Berlatih teknik "${sub}" secara terbimbing & terstruktur`,
+      'Penampilan & Bermain':   `Menampilkan teknik "${sub}" dalam situasi permainan nyata`,
+      'Evaluasi & Kebugaran':   `Mengevaluasi performa & manfaat kebugaran dari "${sub}"`,
+    },
+  };
+
+  const pedTemplate = templateMap[ped];
+  if (pedTemplate && pedTemplate[sintakKode]) {
+    return pedTemplate[sintakKode];
+  }
+  // Fallback: gabungkan sintak + topik secara generik
+  return `${sintakKode} — "${sub}"`;
+}
+
+// ─── STATE ────────────────────────────────────────────────────────────
+let pts=[];
+let selectedPed='genre';
+let selectedPeds=['genre']; // multi-select pedagogik
+let rppmData=null;
+let lkpdDataAll=[];
+let currentLKPDIdx=0;
+
+// ─── UTILITIES ────────────────────────────────────────────────────────
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmt(s){return esc(s).replace(/\*\*\*(.+?)\*\*\*/g,'<strong>$1</strong>');}
+function fmtM(s){return fmt(s).replace(/\n/g,'<br>');}
+function mkUl(arr){if(!Array.isArray(arr)||!arr.length)return '—';return '<ul class="rppm-steps">'+arr.map(x=>'<li>'+fmt(x)+'</li>').join('')+'</ul>';}
+function chipsVal(id){return[...document.querySelectorAll('#'+id+' .chip.active')].map(c=>c.dataset.v);}
+
+// ─── CHIP CLICK: toggle + tooltip link untuk media/sumber AI ──────────
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('chip')){
+    e.target.classList.toggle('active');
+    syncMediaSumberHidden();
+  }
+});
+
+// ─── SYNC HIDDEN INPUT MEDIA & SUMBER ─────────────────────────────────
+function syncMediaSumberHidden(){
+  // Media
+  const mediaIds=['chips_media_konv','chips_media_ai','chips_media_digital'];
+  const mediaVals=[...mediaIds.flatMap(id=>chipsVal(id))];
+  const mediaTambahan=(document.getElementById('media_tambahan')||{}).value||'';
+  if(mediaTambahan.trim()) mediaVals.push(...mediaTambahan.split(',').map(s=>s.trim()).filter(Boolean));
+  const mediaEl=document.getElementById('media');
+  if(mediaEl) mediaEl.value=mediaVals.join(', ');
+
+  // Sumber
+  const sumberIds=['chips_sumber_resmi','chips_sumber_ai','chips_sumber_video'];
+  const sumberVals=[...sumberIds.flatMap(id=>chipsVal(id))];
+  const sumberTambahan=(document.getElementById('sumber_tambahan')||{}).value||'';
+  if(sumberTambahan.trim()) sumberVals.push(...sumberTambahan.split(',').map(s=>s.trim()).filter(Boolean));
+  const sumberEl=document.getElementById('sumber');
+  if(sumberEl) sumberEl.value=sumberVals.join(', ');
+}
+
+// ─── LINK ICON PADA CHIP AI / DIGITAL ─────────────────────────────────
+function initChipLinks(){
+  document.querySelectorAll('.chip[data-link]').forEach(chip=>{
+    if(!chip.querySelector('.chip-link-icon')){
+      const icon=document.createElement('a');
+      icon.className='chip-link-icon';
+      icon.href=chip.dataset.link;
+      icon.target='_blank';
+      icon.rel='noopener noreferrer';
+      icon.title='Buka '+chip.dataset.link;
+      icon.innerHTML='🔗';
+      icon.style.cssText='font-size:10px;margin-left:4px;text-decoration:none;opacity:.7;pointer-events:auto;';
+      icon.addEventListener('click',e=>e.stopPropagation());
+      chip.appendChild(icon);
+    }
+  });
+}
+
+function switchTool(t){
+  ['rppm','lkpd'].forEach(x=>{
+    document.getElementById('panel-'+x).classList.toggle('active',x===t);
+    const btn=document.getElementById('btn-tool-'+x);
+    btn.className='tool-btn'+(x===t?' active-'+x:'');
+  });
+  if(t==='lkpd') syncLKPDFromRPPM();
+}
+
+function switchTab(tool,name){
+  const prefix=tool+'-tab-';
+  document.querySelectorAll('#panel-'+tool+' .tab-content').forEach(tc=>tc.classList.remove('active'));
+  document.querySelectorAll('#panel-'+tool+' .tab').forEach(tb=>tb.classList.remove('active'));
+  document.getElementById(prefix+name)?.classList.add('active');
+  const tabs=[...document.querySelectorAll('#panel-'+tool+' .tab')];
+  const names=tool==='rppm'?['form','panduan','hasil','materi']:['form','hasil','panduan'];
+  const idx=names.indexOf(name);
+  if(idx>=0&&tabs[idx])tabs[idx].classList.add('active');
+}
+
+function renderPedGrid(){
+  const mapel=document.getElementById('mapel').value;
+  document.getElementById('ped-grid').innerHTML=Object.values(PEDAGOGIK).map(p=>{
+    const isRek=p.rekomendasiMapel.includes(mapel);
+    const isUtama=p.id===selectedPed;
+    const isTambahan=!isUtama&&selectedPeds.includes(p.id);
+    const isSel=isUtama||isTambahan;
+    const sintakList=p.sintak.map(s=>`<span title="${s.nama}" style="background:${s.bg};color:${s.warna};font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;cursor:help">${s.kode}</span>`).join('');
+    let cls='ped-card'+(isUtama?' selected':(isTambahan?' selected-multi':''));
+    let borderStyle=isUtama?'border-color:'+p.warna+';background:'+p.bgWarna+'20;':(isTambahan?'border-color:#7c3aed;background:#f5f3ff;':'');
+    const badgeUtama=isUtama?`<span style="margin-left:4px;font-size:10px;background:#1a4b8c;color:#fff;padding:1px 6px;border-radius:6px">✓ Utama</span>`:'';
+    const badgeTambahan=isTambahan?`<span style="margin-left:4px;font-size:10px;background:#7c3aed;color:#fff;padding:1px 6px;border-radius:6px">+ Tambahan</span>`:'';
+    const badgeRek=(isRek&&mapel&&isSel)?`<span style="margin-left:4px;font-size:10px;background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:6px">✓ Rekomendasi</span>`:'';
+    const noSelHint=!isSel?`<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-style:italic">Klik untuk menambahkan pendekatan ini</div>`:'';
+    const removeHint=isTambahan?`<div style="margin-top:6px;font-size:10px;color:#7c3aed;font-style:italic">Klik lagi untuk menghapus dari pilihan</div>`:'';
+    const removeUtamaHint=isUtama&&selectedPeds.length>1?`<div style="margin-top:6px;font-size:10px;color:#64748b;font-style:italic">Pendekatan utama — klik pendekatan lain sebagai utama</div>`:'';
+    return `<div class="${cls}" onclick="pilihPed('${p.id}')" style="${borderStyle}cursor:pointer">
+      <div class="ped-title" style="color:${isSel?p.warna:'#64748b'}">${p.icon} ${p.nama} <span style="font-size:10px;background:${p.bgWarna};color:${p.warna};padding:1px 6px;border-radius:6px;font-weight:800">${p.singkat}</span>${badgeUtama}${badgeTambahan}${badgeRek}</div>
+      <div class="ped-sub">${p.deskripsi}</div>
+      <div class="ped-tag" style="margin-top:6px">${sintakList}</div>
+      ${noSelHint}${removeHint}${removeUtamaHint}
+    </div>`;
+  }).join('');
+}
+function pilihPed(id){
+  if(id===selectedPed){
+    // Klik pada utama: jika ada tambahan, jadikan tambahan pertama sebagai utama baru
+    if(selectedPeds.length>1){
+      const oldUtama=selectedPed;
+      const newUtama=selectedPeds.find(x=>x!==oldUtama)||id;
+      selectedPed=newUtama;
+      // Hapus utama lama dari selectedPeds, jadikan newUtama
+      selectedPeds=selectedPeds.filter(x=>x!==oldUtama);
+      if(!selectedPeds.includes(newUtama)) selectedPeds=[newUtama,...selectedPeds];
+      selectedPeds=[newUtama,...selectedPeds.filter(x=>x!==newUtama)];
+    }
+    // Jika hanya satu dan diklik lagi, tidak ada aksi
+  } else if(selectedPeds.includes(id)){
+    // Klik pendekatan tambahan yang sudah dipilih: hapus dari pilihan
+    selectedPeds=selectedPeds.filter(x=>x!==id);
+    if(selectedPeds.length===0) selectedPeds=[selectedPed];
+  } else {
+    // Pendekatan baru: tambahkan ke pilihan (belum ada di list)
+    // Jika belum ada pendekatan utama, jadikan utama
+    if(!selectedPed){
+      selectedPed=id;
+      selectedPeds=[id];
+    } else {
+      selectedPeds=[...selectedPeds,id];
+    }
+  }
+  // selectedPed selalu elemen pertama selectedPeds
+  selectedPed=selectedPeds[0];
+  pts=pts.map((p,i)=>{
+    const pedR = selectedPeds[i % selectedPeds.length];
+    const sintakR = PEDAGOGIK[pedR]?.sintak || PEDAGOGIK[selectedPed].sintak;
+    const s = sintakR[i % sintakR.length];
+    const isDefault=!p.sub||Object.values(PEDAGOGIK).some(pd=>pd.sintak.some(sx=>sx.kode===p.sub||sx.nama===p.sub));
+    return{sub:isDefault?s.kode:p.sub, s:s.id, ped:pedR};
+  });
+  renderPedGrid();renderLegend();renderPts();tampilRekomendasi();
+  updateAsesmenByDPL(selectedPed);
+}
+function tampilRekomendasi(){
+  const mapel=document.getElementById('mapel').value;
+  if(!mapel)return;
+  const ped=PEDAGOGIK[selectedPed];
+  const box=document.getElementById('rekomendasi-box');
+  const isRek=ped.rekomendasiMapel.includes(mapel);
+  box.style.display='block';
+  const tambahanInfo=selectedPeds.length>1
+    ? `<br><small>📌 Pendekatan tambahan: ${selectedPeds.slice(1).map(id=>{const p2=PEDAGOGIK[id];return `<b>${p2.icon} ${p2.nama}</b>`;}).join(', ')}</small>`
+    : '';
+  if(isRek){box.className='info-box green';box.innerHTML=`✅ <strong>${ped.icon} ${ped.nama} (Utama)</strong> sangat sesuai untuk <strong>${mapel}</strong>.${tambahanInfo}`;}
+  else{box.className='info-box';box.innerHTML=`⚠️ <strong>${ped.icon} ${ped.nama} (Utama)</strong> dapat diterapkan untuk <strong>${mapel}</strong> dengan adaptasi konteks.${tambahanInfo}`;}
+}
+
+function renderLegend(){
+  const ped=PEDAGOGIK[selectedPed];
+  document.getElementById('sintak-legend').innerHTML=
+    `<div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Sintak ${ped.nama} (${ped.singkat}):</div>`+
+    ped.sintak.map(s=>`<div class="sl-item" style="background:${s.bg}30;border-radius:8px;padding:4px 10px;margin:2px 0"><span class="sl-badge" style="background:${s.bg};color:${s.warna};font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px">${s.kode}</span><span style="color:${s.warna};font-size:12px;font-weight:600"> ${s.label||s.kode}</span></div>`).join('');
+}
+
+function syncAlokasi(){
+  const jml=parseInt(document.getElementById('jumlah_pertemuan').value)||4;
+  const jp=parseInt(document.getElementById('jp_per_pertemuan').value)||2;
+  const menit=parseInt(document.getElementById('menit_jp').value)||40;
+  const totalM=jml*jp*menit,jam=Math.floor(totalM/60),sisa=totalM%60;
+  document.getElementById('alokasi').value=`${jml} Pertemuan (${jp} x ${menit} menit per pertemuan)`;
+  const el=document.getElementById('alokasi_summary');
+  if(el)el.innerHTML=`✅ <strong>${jml}×</strong>${jp}JP×${menit}' = <strong>${jml*jp}JP total</strong> (±${jam>0?jam+'jam'+(sisa?' '+sisa+"'":''):totalM+"'"})`;
+  syncPertemuanRows(jml);
+}
+
+function syncPertemuanRows(jml){
+  const sintak=PEDAGOGIK[selectedPed].sintak;
+  while(pts.length<jml){
+    const i=pts.length;
+    // Rotasi ped untuk baris baru
+    const pedRotasi = selectedPeds[i % selectedPeds.length];
+    const sintakRotasi = PEDAGOGIK[pedRotasi]?.sintak || sintak;
+    const s = sintakRotasi[i % sintakRotasi.length];
+    pts.push({sub:s.kode, s:s.id, ped: pedRotasi});
+  }
+  while(pts.length>jml)pts.pop();
+  renderPts();
+}
+
+function renderPts(){
+  const jp=parseInt(document.getElementById('jp_per_pertemuan').value)||2;
+  const menit=parseInt(document.getElementById('menit_jp').value)||40;
+  const c=document.getElementById('pertemuan_container');
+  c.innerHTML='';
+  pts.forEach((p,i)=>{
+    const row=document.createElement('div');row.className='pt-row';
+    // Rotasi ped untuk baris ini
+    const pedRotasi = (selectedPeds&&selectedPeds.length>1) ? selectedPeds[i % selectedPeds.length] : selectedPed;
+    const pedObj2 = PEDAGOGIK[pedRotasi] || PEDAGOGIK[selectedPed];
+    const sintakRow = pedObj2.sintak;
+    const opts=sintakRow.map(s=>`<option value="${s.id}"${p.s===s.id?' selected':''}>${s.kode} — ${s.label||s.kode}</option>`).join('');
+    const pedBadge = selectedPeds&&selectedPeds.length>1
+      ? `<span style="font-size:9px;background:${pedObj2.bgWarna};color:${pedObj2.warna};padding:1px 5px;border-radius:5px;font-weight:700">${pedObj2.icon}${pedObj2.singkat}</span>`
+      : '';
+    row.innerHTML=`<span class="pt-label">Pertemuan ${i+1}${pedBadge}<span style="display:block;font-size:10px;font-weight:500;color:#64748b">${jp}×${menit}'</span></span>
+      <input type="text" value="${esc(p.sub)}" placeholder="Nama subbab/topik..." style="font-size:13px;padding:7px 10px" onchange="pts[${i}].sub=this.value">
+      <select class="pt-select" onchange="pts[${i}].s=this.value">${opts}</select>`;
+    c.appendChild(row);
+  });
+}
+
+function onMapelChange(){
+  const mapel=document.getElementById('mapel').value;
+  const rek=MAPEL_DEFAULT_PED[mapel];
+  if(rek&&rek!==selectedPed)pilihPed(rek);
+  else{renderPedGrid();tampilRekomendasi();}
+  if(!mapel)document.getElementById('rekomendasi-box').style.display='none';
+}
+
+// ─── IKTP GENERATOR ───────────────────────────────────────────────────
+function generateIKTP(judul, tujuan, ped, pertemuanList){
+  const pedObj = PEDAGOGIK[ped]||PEDAGOGIK['genre'];
+  const levelBlooms = [
+    ['C1 – Mengingat','Menyebutkan','Mendefinisikan','Mendeskripsikan'],
+    ['C2 – Memahami','Menjelaskan','Mengidentifikasi','Mengklasifikasikan'],
+    ['C3 – Menerapkan','Menerapkan','Menggunakan','Menyelesaikan'],
+    ['C4 – Menganalisis','Menganalisis','Membandingkan','Mengevaluasi'],
+    ['C5 – Mengevaluasi','Menilai','Mengkritisi','Merekomendasikan'],
+    ['C6 – Mencipta','Merancang','Membuat','Memproduksi'],
+  ];
+  const items=[];
+  // Untuk setiap pertemuan/topik buat 2-3 IKTP
+  (pertemuanList||[{sub:judul}]).forEach((p,i)=>{
+    const sub=p.sub||judul;
+    const bl=levelBlooms[Math.min(i+1,levelBlooms.length-1)];
+    items.push(`${bl[1]} konsep dasar "${sub}" dengan benar sesuai ${pedObj.singkat}.`);
+    items.push(`${bl[2]} pengetahuan "${sub}" melalui ${pedObj.sintak[i%pedObj.sintak.length].kode}.`);
+    if(i>=1) items.push(`${levelBlooms[Math.min(i+2,5)][1]} hubungan antar konsep dalam "${sub}" secara kritis.`);
+  });
+  // Tambahkan IKTP afektif & psikomotor
+  items.push(`Menunjukkan sikap aktif, kolaboratif, dan bertanggung jawab selama proses pembelajaran "${judul}".`);
+  items.push(`Menghasilkan produk/karya/hasil kerja yang mencerminkan pemahaman komprehensif tentang "${judul}".`);
+  return items;
+}
+
+function pratinjauIKTP(){
+  const judul=document.getElementById('judul_bab').value.trim();
+  const tujuan=document.getElementById('tujuan').value.trim();
+  if(!judul){alert('Isi Judul Bab/Tema terlebih dahulu!');return;}
+  const iktp=generateIKTP(judul,tujuan,selectedPed,pts);
+  const el=document.getElementById('iktp-preview');
+  el.innerHTML='<strong style="color:#15803d;display:block;margin-bottom:6px">✅ Indikator Ketercapaian Tujuan Pembelajaran:</strong>'
+    +iktp.map((x,i)=>`<div style="display:flex;gap:8px;margin-bottom:4px"><span style="font-weight:700;color:#15803d;min-width:20px">${i+1}.</span><span>${x}</span></div>`).join('');
+}
+
+// ─── ASESMEN SESUAI DPL ────────────────────────────────────────────────
+const ASESMEN_PER_DPL = {
+  genre:    {aktif:['Formatif','Portofolio','Unjuk Kerja'],hint:'📖 Genre: Portofolio teks & unjuk kerja produksi teks sangat direkomendasikan.'},
+  inkuiri:  {aktif:['Formatif','Sumatif','Observasi'],hint:'🔬 Inkuiri: Observasi proses penyelidikan & laporan ilmiah direkomendasikan.'},
+  masalah:  {aktif:['Formatif','Proyek','Observasi'],hint:'🧩 Berbasis Masalah: Proyek solusi & observasi kolaborasi sangat relevan.'},
+  proyek:   {aktif:['Proyek','Portofolio','Unjuk Kerja'],hint:'🛠️ Proyek: Penilaian produk, portofolio, dan unjuk kerja paling sesuai.'},
+  nilai:    {aktif:['Formatif','Jurnal Refleksi','Observasi'],hint:'💎 Nilai & Karakter: Jurnal refleksi & observasi sikap paling autentik.'},
+  gerak:    {aktif:['Unjuk Kerja','Formatif','Observasi'],hint:'🏃 Keterampilan Gerak: Unjuk kerja gerak & observasi teknik adalah utama.'},
+};
+
+function updateAsesmenByDPL(pedId){
+  const cfg=ASESMEN_PER_DPL[pedId];
+  if(!cfg)return;
+  // Update chips aktif
+  document.querySelectorAll('#chips_asesmen .chip').forEach(c=>{
+    if(cfg.aktif.includes(c.dataset.v)) c.classList.add('active');
+    else c.classList.remove('active');
+  });
+  // Tampilkan hint
+  const hint=document.getElementById('asesmen-dpl-hint');
+  if(hint){hint.style.display='block';hint.innerHTML=cfg.hint;}
+}
+
+// ─── MODEL PEMBELAJARAN ────────────────────────────────────────────────
+function getModelPembelajaran(){
+  return chipsVal('chips_model').join(' + ') || 'Discovery Learning';
+}
+
+// Override pilihPed to also update asesmen and model
+const _origPilihPed = pilihPed;
+function getTujuanKKO(ped,sintakId,sub){
+  return[
+    `Peserta didik dapat memahami dan menganalisis "${sub}" melalui pendekatan ${PEDAGOGIK[ped]?.singkat||ped} secara mendalam.`,
+    `Peserta didik dapat menerapkan pengetahuan "${sub}" dalam konteks nyata kehidupan sehari-hari secara kritis dan kreatif.`,
+  ];
+}
+
+function getKegiatanAwal(ped,sintakId,sub,mapel,aw,idx){
+  return{
+    pembukaan:`Guru membuka dengan salam, doa bersama, presensi, dan memastikan seluruh siswa siap belajar (${aw} menit).`,
+    orientasi_bermakna:`Pernahkah kalian menjumpai atau memikirkan tentang "${sub}"? Apa yang paling membuat kalian penasaran?`,
+    apersepsi:`Guru mengaitkan materi "${sub}" dengan pengetahuan yang sudah dimiliki siswa sebelumnya.`,
+    motivasi:`Guru menyampaikan manfaat mempelajari "${sub}" bagi kehidupan nyata dan masa depan siswa.`,
+  };
+}
+
+function getKegRPPM(ped,sintakId,mapel,sub,idx){
+  return[
+    `Guru menyajikan stimulus/fenomena/masalah/teks terkait "${sub}" untuk membangkitkan rasa ingin tahu.`,
+    `Siswa mengamati, membaca, dan mengidentifikasi informasi kunci dari materi "${sub}".`,
+    `Guru menjelaskan sintak ${PEDAGOGIK[ped]?.singkat||ped} dan tujuan kegiatan hari ini.`,
+    `Siswa bekerja dalam kelompok untuk menyelesaikan tugas "${sub}" sesuai LKPD yang diberikan.`,
+    `Setiap kelompok mempresentasikan hasil kerja; kelompok lain memberikan tanggapan konstruktif.`,
+    `Guru memberikan penguatan konsep dan meluruskan pemahaman yang masih keliru.`,
+    `Siswa merefleksikan pengalaman belajar "${sub}" secara singkat.`,
+    `***Tindak Lanjut:*** Kerjakan tugas lanjutan sesuai petunjuk guru sebelum pertemuan berikutnya.`
+  ];
+}
+
+// ─── GENERATE RPPM ────────────────────────────────────────────────────
+function getMateriEsensial(judul, mapel, ped){
+  const pedObj=PEDAGOGIK[ped]||PEDAGOGIK['genre'];
+  // Konteks mapel untuk memperkaya isi materi
+  const mapelKonteks={
+    'Bahasa Indonesia':{domain:'literasi teks, kebahasaan, dan sastra',aplikasi:'membaca kritis, menulis kreatif, dan komunikasi efektif',sumber:'teks autentik, karya sastra, media cetak dan digital'},
+    'Bahasa Inggris':{domain:'komunikasi bahasa, grammar, dan literasi lintas budaya',aplikasi:'percakapan, membaca, menulis, dan mendengarkan dalam konteks nyata',sumber:'teks Inggris autentik, media internasional, dan sumber daring'},
+    'Bahasa Jawa / Bahasa Daerah':{domain:'sastra dan budaya lokal, unggah-ungguh, dan aksara daerah',aplikasi:'pelestarian budaya, komunikasi adat, dan apresiasi seni daerah',sumber:'teks sastra Jawa, sumber budaya lokal, dan narasumber komunitas'},
+    'Matematika':{domain:'logika, aljabar, geometri, statistika, dan pemecahan masalah',aplikasi:'perhitungan kontekstual, pemodelan data, dan penalaran kuantitatif',sumber:'buku teks, manipulatif, dan aplikasi matematika digital'},
+    'IPA (Sains)':{domain:'biologi, fisika, dan kimia dasar dalam konteks kehidupan',aplikasi:'eksperimen, pengamatan, dan penerapan sains dalam teknologi',sumber:'laboratorium, alam sekitar, dan jurnal sains sederhana'},
+    'Fisika':{domain:'mekanika, termodinamika, optik, listrik, dan gelombang',aplikasi:'analisis fenomena alam, pengukuran, dan perancangan alat sederhana',sumber:'laboratorium fisika, simulasi digital, dan fenomena sehari-hari'},
+    'Kimia':{domain:'struktur materi, reaksi kimia, stoikiometri, dan kimia lingkungan',aplikasi:'eksperimen kimia, analisis zat, dan kaitan kimia dengan kehidupan',sumber:'laboratorium kimia, buku teks, dan sumber literasi sains'},
+    'Biologi':{domain:'sel, genetika, ekosistem, anatomi, dan keanekaragaman hayati',aplikasi:'pengamatan makhluk hidup, identifikasi spesies, dan analisis ekosistem',sumber:'laboratorium biologi, lingkungan sekitar, dan atlas hayati'},
+    'IPS (Ilmu Pengetahuan Sosial)':{domain:'geografi, sejarah, ekonomi, dan sosiologi terpadu',aplikasi:'analisis fenomena sosial, peta, dan pemecahan masalah kemasyarakatan',sumber:'atlas, peta, berita aktual, dan sumber sejarah'},
+    'PPKn / Pendidikan Pancasila':{domain:'Pancasila, konstitusi, HAM, dan kewarganegaraan',aplikasi:'analisis kebijakan, studi kasus kewarganegaraan, dan aksi civic',sumber:'UUD 1945, peraturan perundangan, dan kasus aktual'},
+    'Sejarah':{domain:'peristiwa sejarah, kausalitas, dan interpretasi historis',aplikasi:'analisis sumber primer, rekonstruksi sejarah, dan narasi historis',sumber:'dokumen primer, buku sejarah, dan museum digital'},
+    'Geografi':{domain:'peta, atmosfer, hidrosfer, litosfer, dan interaksi manusia-alam',aplikasi:'analisis peta, SIG, dan studi kasus lingkungan',sumber:'atlas, data BPS, dan sistem informasi geografi'},
+    'Ekonomi':{domain:'mikro, makro, keuangan, dan wirausaha',aplikasi:'analisis pasar, perencanaan keuangan, dan simulasi bisnis',sumber:'data BPS, berita ekonomi, dan laporan keuangan'},
+    'Sosiologi':{domain:'struktur sosial, interaksi, perubahan sosial, dan konflik',aplikasi:'observasi sosial, wawancara, dan analisis masyarakat',sumber:'data sosial, jurnal sosiologi, dan fenomena masyarakat'},
+    'Seni Budaya':{domain:'seni rupa, musik, tari, dan teater dalam konteks budaya',aplikasi:'apresiasi, ekspresi, dan produksi karya seni',sumber:'karya seni autentik, museum, dan komunitas seniman'},
+    'Pendidikan Jasmani Olahraga dan Kesehatan (PJOK)':{domain:'gerak dasar, olahraga, kebugaran, dan kesehatan',aplikasi:'permainan, perlombaan, dan gaya hidup aktif sehat',sumber:'lapangan, fasilitas olahraga, dan referensi kesehatan'},
+    'Informatika':{domain:'algoritma, pemrograman, sistem komputer, jaringan, dan etika digital',aplikasi:'coding, analisis data, dan pembuatan produk digital',sumber:'platform coding, software, dan sumber open-source'},
+    'Prakarya':{domain:'kerajinan, rekayasa, budidaya, dan pengolahan',aplikasi:'merancang, membuat, dan memasarkan produk karya',sumber:'bahan lokal, peralatan, dan sumber wirausaha'},
+    'Pendidikan Agama Islam dan Budi Pekerti':{domain:'akidah, akhlak, fiqih, sejarah Islam, dan Al-Qur\'an',aplikasi:'ibadah, aktualisasi nilai Islam, dan keteladanan',sumber:'Al-Qur\'an, Hadis, kitab fiqih, dan tokoh Islam'},
+    'Pendidikan Agama Kristen dan Budi Pekerti':{domain:'teologi, etika Kristen, Alkitab, dan sejarah gereja',aplikasi:'penghayatan iman, pelayanan, dan aktualisasi nilai Kristiani',sumber:'Alkitab, buku teologi, dan kehidupan jemaat'},
+    'Pendidikan Agama Katolik':{domain:'iman Katolik, moral, liturgi, dan Kitab Suci',aplikasi:'sakramen, doa, dan pengabdian sesama',sumber:'Kitab Suci, Katekismus, dan tradisi Gereja'},
+  };
+  const mk=mapelKonteks[mapel]||{domain:'ilmu pengetahuan dan keterampilan',aplikasi:'pemahaman konsep dan penerapan kontekstual',sumber:'buku teks, sumber digital, dan lingkungan sekitar'};
+
+  return {
+    konsep_utama: [
+      `Definisi dan ruang lingkup "${judul}" dalam konteks ${mk.domain} (${mapel}).`,
+      `Hubungan "${judul}" dengan konsep-konsep sebelumnya yang telah dipelajari dan relevansinya dengan kehidupan nyata peserta didik.`,
+      `Prinsip, kaidah, dan teori dasar yang mendasari "${judul}" — meliputi fakta, konsep, prosedur, dan metakognisi.`,
+      `Konteks sosial, budaya, dan teknologi yang melatari "${judul}" dalam era Kurikulum Merdeka Fase D.`,
+    ],
+    materi_esensial: [
+      `Fakta esensial: data empiris, contoh kasus nyata, dan fenomena aktual terkait "${judul}" yang dapat diamati peserta didik.`,
+      `Konsep esensial: pengertian baku, klasifikasi, karakteristik pembeda, dan atribut kritis "${judul}".`,
+      `Prosedur esensial: langkah-langkah sistematis, teknik aplikatif, dan metode tervalidasi dalam "${judul}".`,
+      `Prinsip dan generalisasi: aturan umum, hukum, dalil, atau norma yang mengatur "${judul}" dalam ${mapel}.`,
+      `Metakognisi: strategi berpikir kritis, reflektif, dan kreatif dalam memahami dan mengaplikasikan "${judul}".`,
+    ],
+    keterampilan_aplikatif: [
+      `Mengidentifikasi dan menganalisis permasalahan nyata berkaitan dengan "${judul}" menggunakan pendekatan ${pedObj.singkat}.`,
+      `Menerapkan konsep "${judul}" untuk menyelesaikan masalah kontekstual sehari-hari di bidang ${mk.domain}.`,
+      `Mengomunikasikan hasil pemahaman "${judul}" secara lisan dan tulisan dengan argumen yang terstruktur dan berbasis bukti.`,
+      `Berkolaborasi dalam tim untuk menghasilkan produk/karya/solusi berbasis "${judul}" melalui sintak ${pedObj.sintak.map(s=>s.kode).join(' → ')}.`,
+      `Mengevaluasi solusi, produk, atau hasil kerja berdasarkan kriteria yang relevan dengan "${judul}" dan nilai Profil Lulusan.`,
+      `Memanfaatkan ${mk.sumber} sebagai sumber belajar dalam memperdalam pemahaman "${judul}".`,
+    ],
+    aplikasi_lintas_konteks: [
+      `Kaitan "${judul}" dengan bidang ${mk.aplikasi} di kehidupan peserta didik.`,
+      `Potensi penerapan "${judul}" dalam konteks kewirausahaan, lingkungan, atau tantangan sosial.`,
+      `Hubungan "${judul}" dengan mata pelajaran lain (interdisipliner) dan isu global terkini.`,
+    ],
+  };
+}
+
+function getAsesmenByDPL(ped, judul, asmnChips){
+  const pedObj=PEDAGOGIK[ped]||PEDAGOGIK['genre'];
+  const dplMap={
+    genre:   {f:`Penilaian proses produksi teks: observasi kegiatan menulis, penilaian draf, dan umpan balik teman sebaya tentang "${judul}".`,s:`Tes tertulis (memproduksi teks "${judul}" secara mandiri) + penilaian produk teks akhir. KKM: 75.`,p:`Portofolio kumpulan teks yang diproduksi selama pembelajaran "${judul}".`,u:`Unjuk kerja membacakan/mempresentasikan teks "${judul}" di depan kelas.`,o:`Observasi sikap: partisipasi aktif, kesungguhan, dan etika saat berproses.`,j:`Jurnal refleksi harian tentang perkembangan kemampuan menulis/berbahasa.`},
+    inkuiri: {f:`Penilaian proses penyelidikan "${judul}": lembar observasi, laporan sementara, dan penilaian LKPD setiap pertemuan.`,s:`Tes tertulis + laporan ilmiah penyelidikan "${judul}". KKM: 75.`,p:`Portofolio laporan penyelidikan dan dokumentasi proses "${judul}".`,u:`Presentasi hasil penyelidikan dan demonstrasi temuan "${judul}".`,o:`Observasi sikap ilmiah: rasa ingin tahu, objektivitas, dan kerja sama.`,j:`Jurnal ilmiah: catatan pengamatan dan refleksi proses berpikir ilmiah.`},
+    masalah: {f:`Penilaian proses pemecahan masalah "${judul}": observasi diskusi kelompok, penilaian LKPD, dan laporan investigasi.`,s:`Tes tertulis + presentasi solusi masalah "${judul}". KKM: 75.`,p:`Portofolio solusi dan dokumentasi proses pemecahan masalah "${judul}".`,u:`Unjuk kerja: memaparkan solusi dan menjawab pertanyaan kritis.`,o:`Observasi: kemampuan berargumentasi, kolaborasi, dan berpikir kritis.`,j:`Jurnal refleksi: evaluasi proses berpikir dan solusi yang dihasilkan.`},
+    proyek:  {f:`Penilaian proses proyek "${judul}": monitoring kemajuan, penilaian desain, dan umpan balik mingguan.`,s:`Penilaian produk akhir proyek "${judul}" + presentasi dan uji publik. KKM: 75.`,p:`Portofolio: dokumentasi proses, revisi desain, dan produk akhir "${judul}".`,u:`Unjuk kerja: pameran/demo produk proyek "${judul}" kepada audiens nyata.`,o:`Observasi: kerja tim, kreativitas, tanggung jawab, dan manajemen waktu.`,j:`Jurnal proyek: catatan harian kemajuan, hambatan, dan solusi proyek.`},
+    nilai:   {f:`Observasi perkembangan sikap dan penghayatan nilai dalam "${judul}" melalui refleksi harian.`,s:`Tes tertulis + esai reflektif tentang internalisasi nilai "${judul}". KKM: 75.`,p:`Portofolio jurnal karakter: catatan aktualisasi nilai "${judul}" dalam kehidupan.`,u:`Unjuk karakter: presentasi aksi nyata/komitmen nilai yang telah diwujudkan.`,o:`Observasi sikap: konsistensi perilaku, kepekaan nilai, dan keteladanan.`,j:`Jurnal refleksi mendalam: pertumbuhan karakter dan komitmen nilai diri.`},
+    gerak:   {f:`Penilaian proses latihan teknik gerak "${judul}": observasi teknik, frekuensi latihan, dan LKPD praktik.`,s:`Tes unjuk kerja gerak "${judul}" + tes tertulis konsep dan peraturan. KKM: 75.`,p:`Portofolio: video dokumentasi perkembangan teknik gerak "${judul}".`,u:`Unjuk kerja: penampilan teknik gerak "${judul}" dalam situasi permainan nyata.`,o:`Observasi: teknik, sportivitas, kerja sama, dan semangat berolahraga.`,j:`Jurnal kebugaran: catatan latihan, perkembangan teknik, dan refleksi diri.`},
+  };
+  const cfg=dplMap[ped]||dplMap['masalah'];
+  const aktif=asmnChips.length?asmnChips:['Formatif','Sumatif'];
+  const lines=[];
+  if(aktif.includes('Formatif'))      lines.push(`• Formatif: ${cfg.f}`);
+  if(aktif.includes('Sumatif'))       lines.push(`• Sumatif: ${cfg.s}`);
+  if(aktif.includes('Portofolio'))    lines.push(`• Portofolio: ${cfg.p}`);
+  if(aktif.includes('Unjuk Kerja'))   lines.push(`• Unjuk Kerja: ${cfg.u}`);
+  if(aktif.includes('Observasi'))     lines.push(`• Observasi Sikap: ${cfg.o}`);
+  if(aktif.includes('Jurnal Refleksi'))lines.push(`• Jurnal Refleksi: ${cfg.j}`);
+  if(aktif.includes('Proyek'))        lines.push(`• Proyek: ${cfg.p}`);
+  return lines.join('\n');
+}
+
+function buatRPPM(){
+  const mapelEl=document.getElementById('mapel'),judulEl=document.getElementById('judul_bab');
+  if(!mapelEl.value){alert('Pilih Mata Pelajaran!');return;}
+  if(!judulEl.value.trim()){alert('Isi Judul Bab/Tema!');return;}
+
+  if(!cekIzinMapel(mapelEl.value))return;
+
+  const mapel=mapelEl.value,judul=judulEl.value.trim();
+  const sekolah=document.getElementById('nama_sekolah').value||'';
+  const kelas=document.getElementById('kelas').value;
+  const sem=document.getElementById('semester').value;
+  const tahun=document.getElementById('tahun').value;
+  const guru=document.getElementById('guru').value||'[Nama Guru]';
+  const kepsek=document.getElementById('kepsek').value||'[Kepala Sekolah]';
+  const nipGuru=document.getElementById('nip_guru').value||'[NIP]';
+  const alokasi=document.getElementById('alokasi').value;
+  const jp=parseInt(document.getElementById('jp_per_pertemuan').value)||2;
+  const menit=parseInt(document.getElementById('menit_jp').value)||40;
+  const profil=chipsVal('chips_profil').join(', ');
+  const tigaM=chipsVal('chips_3m').join(', ');
+  const asmnChips=chipsVal('chips_asesmen');
+  const asmn=asmnChips.join(', ');
+  const modelPembelajaran=getModelPembelajaran();
+  const ped=selectedPed;
+  const pedsTambahan=selectedPeds.filter(x=>x!==ped);
+  const sintak=PEDAGOGIK[ped].sintak;
+  switchTab('rppm','hasil');
+  document.getElementById('rppm-loading-bar').classList.add('active');
+  document.getElementById('status-msg').textContent='⏳ Menyusun RPPM...';
+  setTimeout(()=>{
+    try{
+      // IKTP komprehensif
+      const iktpList=generateIKTP(judul,document.getElementById('tujuan').value,ped,pts);
+      // Update pratinjau IKTP
+      const iktpEl=document.getElementById('iktp-preview');
+      if(iktpEl) iktpEl.innerHTML='<strong style="color:#15803d;display:block;margin-bottom:6px">✅ IKTP (dari Generate):</strong>'
+        +iktpList.map((x,i)=>`<div style="display:flex;gap:8px;margin-bottom:4px"><span style="font-weight:700;color:#15803d;min-width:20px">${i+1}.</span><span>${x}</span></div>`).join('');
+
+      const tujuanList=pts.map((p,i)=>{
+        const s=sintak.find(x=>x.id===p.s)||sintak[i%sintak.length];
+        const subTxt=p.sub||s.kode;
+        const tujuan=getTujuanKKO(ped,s.id,subTxt);
+        // Tambah tujuan dari pendekatan tambahan
+        pedsTambahan.forEach(pid=>{
+          const pedT=PEDAGOGIK[pid];
+          if(pedT) tujuan.push(`[${pedT.singkat}] Peserta didik dapat ${pedT.sintak[i%pedT.sintak.length].label||'mengembangkan kompetensi'} pada topik "${subTxt}".`);
+        });
+        return{pertemuan:i+1,subbab:subTxt,tujuan};
+      });
+
+      const materiEsensial=getMateriEsensial(judul,mapel,ped);
+      const asesmenTeks=getAsesmenByDPL(ped,judul,asmnChips);
+      const pedNamaAll=selectedPeds.map(x=>PEDAGOGIK[x]?`${PEDAGOGIK[x].icon} ${PEDAGOGIK[x].nama} (${PEDAGOGIK[x].singkat})`:x).join(' + ');
+
+      // ── Profil Lulusan (8 Dimensi) ──
+      const PROFIL_PANCASILA_MAP = {
+        'Keimanan dan Ketakwaan kepada Tuhan YME': {
+          dimensi: 'Keimanan dan Ketakwaan kepada Tuhan YME',
+          uraian: `Melalui pembelajaran "${judul}", peserta didik menghayati nilai-nilai spiritual dan mengembangkan akhlak mulia kepada diri sendiri, sesama, alam, dan negara, berlandaskan keyakinan teguh kepada Tuhan Yang Maha Esa.`,
+        },
+        'Kewargaan (Civic Responsibility)': {
+          dimensi: 'Kewargaan (Civic Responsibility)',
+          uraian: `Pembelajaran "${judul}" memupuk rasa cinta tanah air, pemahaman terhadap keberagaman budaya, serta tanggung jawab sosial dan lingkungan sebagai warga negara yang baik.`,
+        },
+        'Penalaran Kritis (Critical Thinking)': {
+          dimensi: 'Penalaran Kritis (Critical Thinking)',
+          uraian: `Peserta didik mengembangkan kemampuan menganalisis informasi secara objektif, mengevaluasi argumen, dan memecahkan masalah terkait "${judul}" dengan pendekatan yang logis dan berbasis bukti.`,
+        },
+        'Kreativitas': {
+          dimensi: 'Kreativitas',
+          uraian: `Pembelajaran "${judul}" mendorong peserta didik menghasilkan gagasan atau karya yang orisinal, fleksibel, dan inovatif dalam memecahkan masalah serta mengekspresikan ide secara bermakna.`,
+        },
+        'Kolaborasi': {
+          dimensi: 'Kolaborasi',
+          uraian: `Peserta didik membangun kemampuan bekerja sama secara sukarela, saling membantu, berbagi, dan peduli dalam tim saat menyelesaikan tugas dan proyek terkait "${judul}".`,
+        },
+        'Kemandirian': {
+          dimensi: 'Kemandirian',
+          uraian: `Peserta didik bertanggung jawab atas proses dan hasil belajarnya sendiri serta memiliki inisiatif dalam mengembangkan kompetensi secara proaktif dalam mempelajari "${judul}".`,
+        },
+        'Kesehatan': {
+          dimensi: 'Kesehatan',
+          uraian: `Pembelajaran "${judul}" mendorong peserta didik menjaga kesehatan fisik dan mental sebagai fondasi utama untuk mengoptimalkan potensi diri secara maksimal.`,
+        },
+        'Komunikasi': {
+          dimensi: 'Komunikasi',
+          uraian: `Peserta didik mengembangkan kemampuan menyampaikan ide, gagasan, dan informasi terkait "${judul}" dengan jelas serta efektif melalui berbagai moda — lisan, tulisan, maupun visual.`,
+        },
+      };
+      const profilDimensi = profil.split(', ').filter(Boolean).slice(0,6).map(d=>{
+        const pp = PROFIL_PANCASILA_MAP[d];
+        return pp
+          ? { dimensi: pp.dimensi, uraian: pp.uraian }
+          : { dimensi: d, uraian: `Pembelajaran "${judul}" mengembangkan dimensi ${d} Profil Pelajar Pancasila melalui kegiatan yang mendorong peserta didik berpikir kritis, berkolaborasi, dan menghasilkan karya bermakna.` };
+      });
+      if(!profilDimensi.length){
+        profilDimensi.push(
+          {dimensi:'Penalaran Kritis (Critical Thinking)', uraian:`Peserta didik menganalisis dan mengevaluasi konsep "${judul}" secara logis, reflektif, dan berbasis bukti yang sahih.`},
+          {dimensi:'Kolaborasi', uraian:`Peserta didik bekerja sama secara sukarela dalam kelompok untuk menyelesaikan tugas "${judul}" dengan saling mendukung dan berbagi peran.`},
+          {dimensi:'Kemandirian', uraian:`Peserta didik bertanggung jawab atas proses dan hasil belajarnya sendiri serta memiliki inisiatif dalam mempelajari "${judul}".`},
+        );
+      }
+
+      rppmData={
+        meta:{mapel,sekolah,kelas,sem,tahun,guru,kepsek,nipGuru,alokasi,judul,ped,
+          pedsTambahan,modelPembelajaran,jp,menit,profil,tigaM,asmn,asmnChips,iktp:iktpList},
+        identifikasi:{
+          peserta_didik:{
+            pengetahuan_awal:`Peserta didik Kelas ${kelas} telah memiliki pengetahuan dasar ${mapel} yang relevan dengan "${judul}".`,
+            keterampilan_dasar:`Siswa memiliki keterampilan mengamati, berdiskusi, dan mengerjakan tugas terstruktur.`,
+            kesulitan_mungkin:`Memahami konsep abstrak "${judul}", menghubungkan teori dengan konteks nyata.`,
+            pemahaman_dimiliki:`Peserta didik memiliki pengalaman sehari-hari yang berkaitan dengan "${judul}".`,
+          },
+          materi_pembelajaran:{
+            jenis_pengetahuan:`Materi "${judul}" mencakup pengetahuan faktual, konseptual, prosedural, dan metakognitif.`,
+            relevansi_kehidupan:`"${judul}" sangat relevan dengan kehidupan nyata peserta didik dan konteks lokal.`,
+            tingkat_kesulitan:`Materi disusun bertahap dari konsep dasar (C1-C2) menuju aplikasi kompleks dan HOTS (C4-C6).`,
+            struktur_materi:`Pembelajaran menggunakan ${pedNamaAll} dengan sintak: ${sintak.map((s,i)=>{const sub2=pts[i]?.sub||s.kode; return getSintakKontekstual(ped,s.kode,sub2);}).join(' → ')}.`,
+            integrasi_nilai:`Nilai karakter: rasa ingin tahu, disiplin, tanggung jawab, kerja sama terintegrasi.`,
+            materi_esensial: materiEsensial.materi_esensial,
+            keterampilan_aplikatif: materiEsensial.keterampilan_aplikatif,
+          },
+          profil_lulusan: profilDimensi,
+        },
+        desain:{
+          capaian_pembelajaran:`Pada akhir Fase D, peserta didik ${mapel} mampu memahami konsep esensial dan mengembangkan sikap kritis dan kreatif dalam konteks "${judul}".`,
+          tujuan_pembelajaran:tujuanList,
+          iktp:iktpList,
+          topik_pembelajaran:pts.map((p,i)=>`Pertemuan ${i+1}: ${p.sub||sintak[i%sintak.length].kode}`),
+          model_pembelajaran: modelPembelajaran,
+          kerangka_pembelajaran:tigaM.split(', ').map(m=>({praktik:m,uraian:`Pembelajaran "${judul}" menerapkan ${m} di setiap tahap ${PEDAGOGIK[ped].nama}.`})),
+          kemitraan:{sekolah:`Guru berkolaborasi dengan rekan guru ${mapel} dan memanfaatkan fasilitas sekolah.`,luar_sekolah:`Pembelajaran diperkaya dengan referensi dari komunitas yang relevan.`,orang_tua:`Orang tua mendukung melalui buku penghubung dan diskusi di rumah.`},
+          lingkungan:{fisik:`Kelas ditata fleksibel mendukung ${PEDAGOGIK[ped].nama}: meja kelompok, area presentasi.`,virtual:`Google Classroom untuk tugas, WhatsApp Group untuk komunikasi.`,budaya:`Iklim positif: setiap siswa dihargai, kesalahan dipandang sebagai peluang belajar.`},
+          digital:['YouTube Edukasi','Quiziz','Canva Edu','Google Forms'],
+        },
+        pertemuan:pts.map((p,i)=>{
+          // ── Rotasi pendekatan per pertemuan jika multi-ped ──
+          // Jika hanya 1 pendekatan: pakai ped utama terus
+          // Jika >1 pendekatan: tiap pertemuan pakai ped berbeda bergiliran
+          const pedRotasi = selectedPeds[i % selectedPeds.length];
+          const pedObjPt  = PEDAGOGIK[pedRotasi] || PEDAGOGIK[ped];
+          const sintakPt  = pedObjPt.sintak;
+          const s = sintakPt.find(x=>x.id===p.s) || sintakPt[i % sintakPt.length];
+          const sub=p.sub||s.kode,tot=jp*menit;
+          const aw=Math.round(tot*.125),inti=Math.round(tot*.75),pet=tot-aw-inti;
+          const kgAwal=getKegiatanAwal(pedRotasi,s.id,sub,mapel,aw,i);
+          const nextSub=i+1<pts.length?pts[i+1].sub||'materi lanjutan':'asesmen akhir bab';
+          // Kegiatan inti sesuai pendekatan pertemuan ini
+          const kegInti=getKegRPPM(pedRotasi,s.id,mapel,sub,i);
+          // Sisipkan info pendekatan pertemuan ini agar jelas di output
+          kegInti.unshift(`[${pedObjPt.singkat}] Pendekatan: ${pedObjPt.icon} ${pedObjPt.nama} — Sintak: ${s.kode}`);
+          const sintakKontekstual=getSintakKontekstual(pedRotasi,s.kode,sub);
+          // Model pembelajaran juga dirotasi agar berbeda tiap pertemuan
+          const modelRotasiList=['Discovery Learning','Problem Based Learning (PBL)','Project Based Learning (PjBL)','Inquiry Learning','Cooperative Learning','Direct Instruction'];
+          const modelPt = selectedPeds.length > 1
+            ? (PEDAGOGIK[pedRotasi]?.singkat==='PBM'?'Problem Based Learning (PBL)':
+               PEDAGOGIK[pedRotasi]?.singkat==='PBP'?'Project Based Learning (PjBL)':
+               PEDAGOGIK[pedRotasi]?.singkat==='PBI'?'Inquiry Learning':
+               PEDAGOGIK[pedRotasi]?.singkat==='PNK'?'Cooperative Learning':
+               PEDAGOGIK[pedRotasi]?.singkat==='PKG'?'Direct Instruction':
+               'Discovery Learning')
+            : modelPembelajaran;
+          return{nomor:i+1,subbab:sub,alokasi:`${jp} x ${menit} menit`,alokasi_awal:`${aw}'`,alokasi_inti:`${inti}'`,alokasi_penutup:`${pet}'`,sintak_kode:sintakKontekstual,sintak_nama:getPengalamanBelajar(s.id),sintak_warna:s.warna,sintak_bg:s.bg,pengalaman_belajar:getPengalamanBelajar(s.id),
+            ped_pertemuan: pedRotasi,
+            ped_nama: pedObjPt.nama,
+            ped_singkat: pedObjPt.singkat,
+            ped_icon: pedObjPt.icon,
+            model_pertemuan: modelPt,
+            kegiatan_awal:kgAwal,
+            kegiatan_inti:kegInti,
+            kegiatan_penutup:{umpan_balik:`Guru memberikan apresiasi dan umpan balik umum (${pet} menit).`,menyimpulkan:`Guru dan siswa bersama menyimpulkan "${sub}" dan menegaskan poin-poin kunci.`,rencana_selanjutnya:i+1<pts.length?`Pertemuan berikutnya: "${nextSub}".`:`Pertemuan berikutnya: asesmen sumatif.`},
+            tujuan:tujuanList[i]?.tujuan||[]};
+        }),
+        asesmen:{
+          diagnostik:`Kuis singkat / tanya-jawab awal untuk mengukur pengetahuan awal peserta didik tentang "${judul}".`,
+          teks_lengkap: asesmenTeks,
+          formatif: asesmenTeks.split('\n').find(x=>x.startsWith('• Formatif'))?.replace('• Formatif: ','')||`Observasi partisipasi, penilaian LKPD, dan presentasi kelompok selama pembelajaran "${judul}".`,
+          sumatif: asesmenTeks.split('\n').find(x=>x.startsWith('• Sumatif'))?.replace('• Sumatif: ','')||`Tes tertulis + penilaian produk/unjuk kerja "${judul}". KKM: 75.`,
+          observasi_sikap:`Observasi Profil Lulusan: Kemandirian, Kolaborasi, Penalaran Kritis sesuai DPL ${PEDAGOGIK[ped].singkat}.`,
+        },
+      };
+      document.getElementById('rppm-loading-bar').classList.remove('active');
+      document.getElementById('status-msg').textContent=`✅ RPPM berhasil dibuat!`;
+      renderRPPM(rppmData);
+      simpanRPPMLokal(rppmData,document.getElementById('rppm-output').innerHTML);
+    }catch(err){document.getElementById('rppm-loading-bar').classList.remove('active');document.getElementById('status-msg').textContent='❌ '+err.message;console.error(err);}
+  },250);
+}
+
+// ─── RENDER RPPM ──────────────────────────────────────────────────────
+function renderRPPM(d){
+  const m=d.meta,pedObj=PEDAGOGIK[m.ped],sintak=pedObj.sintak;
+  const pedsTambahan=(m.pedsTambahan||[]).map(x=>PEDAGOGIK[x]).filter(Boolean);
+  const pedNamaAll=[pedObj.nama,...pedsTambahan.map(x=>x.nama)].join(' + ');
+  function lookS(kode){return sintak.find(x=>x.kode===kode||x.id===String(kode).toLowerCase())||sintak[0];}
+  const out=document.getElementById('rppm-output');
+  let h=`<div class="rppm-kop"><h2>Rencana Pelaksanaan Pembelajaran Mendalam</h2>
+    <div class="rppm-ped-label">${pedObj.icon} Pendekatan Utama: ${pedObj.nama} (${pedObj.singkat})${pedsTambahan.length?' &nbsp;+&nbsp; '+pedsTambahan.map(p=>`${p.icon} ${p.nama}`).join(' + '):''}</div></div>`;
+  h+='<table class="rppm-identitas">';
+  [['Sekolah',m.sekolah],['Mata Pelajaran',m.mapel],['Kelas / Semester',m.kelas+' / '+m.sem],['Alokasi Waktu',m.alokasi],['Tahun Pelajaran',m.tahun],['Pendekatan Pedagogik',pedNamaAll],['Model Pembelajaran',m.modelPembelajaran||'—']].forEach(([l,v])=>h+=`<tr><td><b>${esc(l)}</b></td><td>:</td><td>${esc(v)}</td></tr>`);
+  h+='</table>';
+
+  // ── IDENTIFIKASI ──
+  const id=d.identifikasi||{},pd2=id.peserta_didik||{},mp2=id.materi_pembelajaran||{},pl=Array.isArray(id.profil_lulusan)?id.profil_lulusan:[];
+  h+='<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="2">IDENTIFIKASI</td></tr>';
+  h+=`<tr><td class="rppm-lbl">1. Peserta Didik</td><td>
+    <b>Pengetahuan Awal:</b> ${fmt(pd2.pengetahuan_awal)}<br><br>
+    <b>Keterampilan Dasar:</b> ${fmt(pd2.keterampilan_dasar)}<br><br>
+    <b>Kesulitan yang Mungkin Dihadapi:</b> ${fmt(pd2.kesulitan_mungkin)}<br><br>
+    <b>Pemahaman yang Sudah Dimiliki:</b> ${fmt(pd2.pemahaman_dimiliki)}
+  </td></tr>`;
+  // Materi dengan esensial & keterampilan aplikatif
+  const me=Array.isArray(mp2.materi_esensial)?mp2.materi_esensial:[];
+  const ka=Array.isArray(mp2.keterampilan_aplikatif)?mp2.keterampilan_aplikatif:[];
+  h+=`<tr><td class="rppm-lbl">2. Materi Pembelajaran</td><td>
+    <b>Jenis Pengetahuan:</b> ${fmt(mp2.jenis_pengetahuan)}<br><br>
+    <b>Relevansi:</b> ${fmt(mp2.relevansi_kehidupan)}<br><br>
+    <b>Tingkat Kesulitan:</b> ${fmt(mp2.tingkat_kesulitan)}<br><br>
+    <b>Struktur Materi:</b> ${fmt(mp2.struktur_materi)}<br><br>
+    <b>Integrasi Nilai:</b> ${fmt(mp2.integrasi_nilai)}
+    ${me.length?`<br><br><b>📌 Materi Esensial:</b>${mkUl(me)}`:''}
+    ${ka.length?`<br><b>🛠️ Keterampilan Aplikatif:</b>${mkUl(ka)}`:''}
+  </td></tr>`;
+  h+=`<tr><td class="rppm-lbl">3. Profil Lulusan</td><td>${pl.map(p=>'<b>'+fmt(p.dimensi||'')+':</b> '+fmt(p.uraian||'')).join('<br><br>') || '—'}</td></tr></table>`;
+
+  // ── DESAIN PEMBELAJARAN ──
+  const ds=d.desain||{},tp=ds.tujuan_pembelajaran||[],topik=ds.topik_pembelajaran||[],krgk=ds.kerangka_pembelajaran||[];
+  const km=ds.kemitraan||{},lg=ds.lingkungan||{},dig=ds.digital||[];
+  const iktpArr=Array.isArray(m.iktp)?m.iktp:(Array.isArray(ds.iktp)?ds.iktp:[]);
+  h+='<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="2">DESAIN PEMBELAJARAN</td></tr>';
+  h+=`<tr><td class="rppm-lbl">1. Capaian Pembelajaran</td><td>${fmtM(ds.capaian_pembelajaran||'')}</td></tr>`;
+  h+=`<tr><td class="rppm-lbl">2. Tujuan Pembelajaran</td><td>`;
+  tp.forEach(t=>{h+=`<b><i>Pertemuan ${esc(String(t.pertemuan))}${t.subbab?' — '+fmt(t.subbab):''}</i></b><ul class="rppm-steps">${(t.tujuan||[]).map(tj=>'<li>'+fmt(tj)+'</li>').join('')}</ul>`;});
+  h+=`</td></tr>`;
+  // IKTP
+  if(iktpArr.length){
+    h+=`<tr><td class="rppm-lbl">3. Indikator Ketercapaian Tujuan Pembelajaran (IKTP)</td><td style="background:#f0fdf4">`;
+    h+=`<ul class="rppm-steps">`+iktpArr.map(x=>`<li>${fmt(x)}</li>`).join('')+`</ul>`;
+    h+=`</td></tr>`;
+    h+=`<tr><td class="rppm-lbl">4. Topik Pembelajaran</td><td>${mkUl(topik)}</td></tr>`;
+    h+=`<tr><td class="rppm-lbl">5. Model Pembelajaran</td><td><b>${esc(ds.model_pembelajaran||m.modelPembelajaran||'—')}</b></td></tr>`;
+    h+=`<tr><td class="rppm-lbl">6. Kerangka 3M</td><td>${krgk.map(k=>'<b>'+fmt(k.praktik||'')+':</b> '+fmt(k.uraian||'')).join('<br><br>') || '—'}</td></tr>`;
+    h+=`<tr><td class="rppm-lbl">7. Kemitraan</td><td><b>Sekolah:</b> ${fmt(km.sekolah)}<br><br><b>Luar Sekolah:</b> ${fmt(km.luar_sekolah)}<br><br><b>Orang Tua:</b> ${fmt(km.orang_tua)}</td></tr>`;
+    h+=`<tr><td class="rppm-lbl">8. Lingkungan</td><td><b>Fisik:</b> ${fmt(lg.fisik)}<br><br><b>Virtual:</b> ${fmt(lg.virtual)}<br><br><b>Budaya:</b> ${fmt(lg.budaya)}</td></tr>`;
+    h+=`<tr><td class="rppm-lbl">9. Pemanfaatan Digital</td><td>${mkUl(dig)}</td></tr></table>`;
+  } else {
+    h+=`<tr><td class="rppm-lbl">3. Topik</td><td>${mkUl(topik)}</td></tr>`;
+    h+=`<tr><td class="rppm-lbl">4. Model</td><td>${esc(ds.model_pembelajaran||m.modelPembelajaran||'—')}</td></tr>`;
+    h+=`<tr><td class="rppm-lbl">5. Kerangka 3M</td><td>${krgk.map(k=>'<b>'+fmt(k.praktik||'')+':</b> '+fmt(k.uraian||'')).join('<br><br>') || '—'}</td></tr>`;
+    h+=`<tr><td class="rppm-lbl">6. Kemitraan</td><td><b>Sekolah:</b> ${fmt(km.sekolah)}<br><br><b>Luar:</b> ${fmt(km.luar_sekolah)}<br><br><b>Orang Tua:</b> ${fmt(km.orang_tua)}</td></tr>`;
+    h+=`<tr><td class="rppm-lbl">7. Lingkungan</td><td><b>Fisik:</b> ${fmt(lg.fisik)}<br><br><b>Virtual:</b> ${fmt(lg.virtual)}<br><br><b>Budaya:</b> ${fmt(lg.budaya)}</td></tr>`;
+    h+=`<tr><td class="rppm-lbl">8. Digital</td><td>${mkUl(dig)}</td></tr></table>`;
+  }
+
+  // ── LANGKAH PEMBELAJARAN ──
+  h+='<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="4">LANGKAH – LANGKAH PEMBELAJARAN</td></tr></table>';
+  (d.pertemuan||[]).forEach(pt=>{
+    const sO=lookS(pt.sintak_kode),warna=pt.sintak_warna||sO.warna,bg2=pt.sintak_bg||sO.bg;
+    const ka=pt.kegiatan_awal||{},kp=pt.kegiatan_penutup||{},inti=pt.kegiatan_inti||[];
+    // Tampilkan pendekatan & model per pertemuan (berbeda-beda)
+    const pedPt = pt.ped_nama ? `${pt.ped_icon||''} ${pt.ped_nama} (${pt.ped_singkat||''})` : pedObj.nama+' ('+pedObj.singkat+')';
+    const modelPt = pt.model_pertemuan || m.modelPembelajaran || '—';
+    h+=`<table class="rppm-tbl"><tr><td colspan="4" class="rppm-pt-title">Pertemuan ${esc(String(pt.nomor))} (${esc(pt.alokasi)}) : ${fmt(pt.subbab)}</td></tr>`;
+    h+=`<tr><td colspan="2" style="background:#eff6ff;font-size:10pt;padding:5px 9px"><b>Pendekatan:</b> ${esc(pedPt)}</td><td colspan="2" style="background:#eff6ff;font-size:10pt;padding:5px 9px"><b>Model:</b> ${esc(modelPt)}</td></tr>`;
+    h+=`<tr><td colspan="4" class="rppm-keg-header">KEGIATAN AWAL (${esc(pt.alokasi_awal)})</td></tr>`;
+    [['a. Pembukaan',ka.pembukaan],['b. Orientasi Bermakna',ka.orientasi_bermakna],['c. Apersepsi',ka.apersepsi],['d. Motivasi',ka.motivasi]].forEach(([l,v])=>h+=`<tr><td class="rppm-sub-lbl" colspan="2">${l}</td><td colspan="2">${fmt(v||'—')}</td></tr>`);
+    h+=`<tr><td colspan="4" class="rppm-keg-header">KEGIATAN INTI (${esc(pt.alokasi_inti)})</td></tr>`;
+    h+=`<tr><td class="rppm-inti-header" style="width:20%">Pengalaman Belajar</td><td class="rppm-inti-header" style="width:18%">Sintak (${pt.ped_singkat||pedObj.singkat})</td><td class="rppm-inti-header" style="width:12%">Alokasi</td><td class="rppm-inti-header">Kegiatan Pembelajaran</td></tr>`;
+    h+=`<tr><td style="text-align:center;font-weight:bold;vertical-align:middle;font-size:10pt">${fmt(pt.pengalaman_belajar)}</td><td style="text-align:center;font-weight:bold;vertical-align:middle;background:${bg2};color:${warna};font-size:10pt">${esc(pt.sintak_kode)}</td><td style="text-align:center;vertical-align:middle">${esc(pt.alokasi_inti)}</td><td>${mkUl(inti)}</td></tr>`;
+    h+=`<tr><td colspan="4" class="rppm-keg-header">KEGIATAN PENUTUP (${esc(pt.alokasi_penutup)})</td></tr>`;
+    [['a. Umpan Balik',kp.umpan_balik],['b. Simpulan',kp.menyimpulkan],['c. Rencana Selanjutnya',kp.rencana_selanjutnya]].forEach(([l,v])=>h+=`<tr><td class="rppm-sub-lbl" colspan="2">${l}</td><td colspan="2">${fmt(v||'—')}</td></tr>`);
+    h+=`</table>`;
+  });
+
+  // ── ASESMEN ──
+  const as=d.asesmen||{};
+  h+='<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="2">ASESMEN (Disesuaikan DPL: '+esc(pedObj.singkat)+')</td></tr>';
+  h+=`<tr><td class="rppm-lbl">Diagnostik</td><td>${fmtM(as.diagnostik||'—')}</td></tr>`;
+  if(as.teks_lengkap){
+    // Render multi-asesmen dari DPL
+    const lines=as.teks_lengkap.split('\n').filter(x=>x.trim());
+    lines.forEach(line=>{
+      const parts=line.match(/^• (.+?): (.+)$/);
+      if(parts) h+=`<tr><td class="rppm-lbl">${esc(parts[1])}</td><td>${fmt(parts[2])}</td></tr>`;
+    });
+  } else {
+    [['Formatif',as.formatif],['Sumatif',as.sumatif],['Observasi Sikap',as.observasi_sikap]].forEach(([l,v])=>h+=`<tr><td class="rppm-lbl">${esc(l)}</td><td>${fmtM(v||'—')}</td></tr>`);
+  }
+  h+='</table>';
+
+  // ── TTD ──
+  const now=new Date(),bln=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][now.getMonth()];
+  h+=`<table class="rppm-ttd"><tr><td>Mengetahui,</td><td style="text-align:center">……………, ${now.getDate()} ${bln} ${now.getFullYear()}</td></tr><tr><td>Kepala ${esc(m.sekolah)}</td><td style="text-align:center">Guru Mata Pelajaran</td></tr><tr><td style="height:68px"></td><td></td></tr><tr><td><b>${esc(m.kepsek)}</b></td><td style="text-align:center"><b>${esc(m.guru)}</b></td></tr><tr><td>NIP. ……………………</td><td style="text-align:center">NIP. ${esc(m.nipGuru)}</td></tr></table>`;
+  out.innerHTML=h;
+}
+
+// ─── GENERATE LKPD (sederhana) ────────────────────────────────────────
+function syncLKPDFromRPPM(){
+  if(!rppmData)return;
+  const m=rppmData.meta;
+  document.getElementById('lkpd_guru').value=m.guru||'';
+  document.getElementById('lkpd_waktu').value=(m.jp||2)*(m.menit||40)*0.8|0;
+  const sel=document.getElementById('lkpd_pertemuan');
+  sel.innerHTML='<option value="0">Semua Pertemuan</option>';
+  (rppmData.pertemuan||[]).forEach((pt,i)=>{
+    const o=document.createElement('option');o.value=i+1;o.textContent=`Pertemuan ${i+1}: ${pt.subbab}`;sel.appendChild(o);
+  });
+  document.getElementById('lkpd-rppm-info').innerHTML=
+    `✅ Data RPPM <strong>${m.mapel}</strong> — <strong>${m.judul}</strong> (${(rppmData.pertemuan||[]).length} pertemuan) siap digunakan.`;
+}
+
+function buatLKPD(){
+  if(!rppmData){alert('Generate RPPM terlebih dahulu!');return;}
+  if(!cekIzinMapel(rppmData.meta.mapel))return;
+  const pilihPt=parseInt(document.getElementById('lkpd_pertemuan').value)||0;
+  const guruLKPD=document.getElementById('lkpd_guru').value||rppmData.meta.guru;
+  const waktu=parseInt(document.getElementById('lkpd_waktu').value)||80;
+  switchTab('lkpd','hasil');
+  document.getElementById('lkpd-loading-bar').classList.add('active');
+  document.getElementById('lkpd-status').textContent='⏳ Menyusun LKPD...';
+  setTimeout(()=>{
+    try{
+      const ptArr=rppmData.pertemuan||[];
+      const targets=pilihPt===0?ptArr:[ptArr[pilihPt-1]].filter(Boolean);
+      lkpdDataAll=targets.map(pt=>buatSatuLKPD(pt,rppmData.meta,guruLKPD,waktu));
+      document.getElementById('lkpd-loading-bar').classList.remove('active');
+      document.getElementById('lkpd-status').textContent=`✅ ${lkpdDataAll.length} LKPD berhasil dibuat!`;
+      renderLKPDSelector();tampilLKPD(0);
+      simpanLKPDLokal(lkpdDataAll);
+    }catch(err){document.getElementById('lkpd-loading-bar').classList.remove('active');document.getElementById('lkpd-status').textContent='❌ '+err.message;console.error(err);}
+  },300);
+}
+
+function buatSatuLKPD(pt,meta,guruLKPD,waktu){
+  const{mapel,sekolah,kelas,sem,tahun,judul,ped}=meta;
+  const pedObj=PEDAGOGIK[ped];
+  const sintak=pedObj.sintak;
+  const s=sintak.find(x=>x.kode===pt.sintak_kode||x.id===String(pt.sintak_kode).toLowerCase())||sintak[0];
+  return{nomor:pt.nomor,subbab:pt.subbab,mapel,sekolah,kelas,sem,tahun,judul,ped:pedObj.nama,
+    sintak_kode:s.kode,sintak_nama:getPengalamanBelajar(s.id),sintak_warna:s.warna,sintak_bg:s.bg,
+    guruLKPD,waktu,tujuan:pt.tujuan||[],alokasi:pt.alokasi};
+}
+
+function renderLKPDSelector(){
+  const wrap=document.getElementById('lkpd-selector-wrap');
+  const sel=document.getElementById('lkpd-pt-selector');
+  if(lkpdDataAll.length<=1){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  sel.innerHTML=lkpdDataAll.map((lk,i)=>`<button class="lkpd-pt-btn${i===0?' active':''}" onclick="tampilLKPD(${i})">Pertemuan ${lk.nomor}: ${lk.subbab.substring(0,20)}...</button>`).join('');
+}
+
+function tampilLKPD(idx){
+  currentLKPDIdx=idx;
+  document.querySelectorAll('.lkpd-pt-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  if(!lkpdDataAll[idx])return;
+  document.getElementById('lkpd-output').innerHTML=renderLKPDDoc(lkpdDataAll[idx]);
+}
+
+function renderLKPDDoc(lk){
+  let h=`<div class="lkpd-doc">`;
+  h+=`<div class="lkpd-kop-wrap">
+    <div class="lkpd-kop-header"><h2>📋 Lembar Kerja Peserta Didik (LKPD)</h2>
+    <div class="lkpd-sub">${esc(lk.mapel)} — ${esc(lk.judul)} — Pertemuan ${lk.nomor}</div></div>
+    <div class="lkpd-info-strip"><span>🏫 ${esc(lk.sekolah)}</span><span class="sep">|</span>
+      <span>📚 ${esc(lk.mapel)}</span><span class="sep">|</span><span>🎓 Kelas ${esc(lk.kelas)}</span><span class="sep">|</span><span>⏱️ ${lk.waktu} menit</span></div>
+    <div class="lkpd-kop-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+        ${[['Pertemuan',`${lk.nomor} — ${lk.subbab}`],['Pendekatan',lk.ped],['Sintak',`${lk.sintak_kode} — ${lk.sintak_nama}`],['Guru',lk.guruLKPD]].map(([l,v])=>`<div class="lkpd-kop-row"><span class="lkpd-kop-lbl">${esc(l)}</span><span class="lkpd-kop-sep">:</span><span>${esc(String(v))}</span></div>`).join('')}
+      </div>
+      <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="border:1px solid #a7f3d0;border-radius:6px;padding:8px;font-size:11pt"><b>Nama Siswa:</b><div style="border-bottom:1px solid #a7f3d0;height:24px;margin-top:4px"></div></div>
+        <div style="border:1px solid #a7f3d0;border-radius:6px;padding:8px;font-size:11pt"><b>Kelas / No. Absen:</b><div style="border-bottom:1px solid #a7f3d0;height:24px;margin-top:4px"></div></div>
+      </div>
+    </div></div>`;
+  h+=`<div class="lkpd-tujuan-box"><h4>🎯 Tujuan Pembelajaran</h4><ul>${lk.tujuan.map(t=>`<li>${fmt(t)}</li>`).join('')}</ul>
+    <div style="margin-top:8px;font-size:10pt;color:#065f46"><b>⏰ Waktu:</b> ${lk.waktu} menit &nbsp;|&nbsp; <b>🎯 Sintak:</b> <span style="background:${lk.sintak_bg};color:${lk.sintak_warna};padding:2px 8px;border-radius:6px;font-weight:700">${esc(lk.sintak_kode)}</span></div></div>`;
+  // Kegiatan default
+  const kegs=[
+    {title:'🔑 A. Apersepsi & Aktivasi',desc:`Tuliskan semua yang kamu ketahui tentang <strong>"${lk.subbab}"</strong>:`,type:'xtall'},
+    {title:'🔍 B. Eksplorasi Konsep',desc:`Identifikasi konsep-konsep utama dalam <strong>"${lk.subbab}"</strong> dan jelaskan dengan kata-katamu sendiri:`,type:'xtall'},
+    {title:'⚙️ C. Analisis',desc:`Analisis "${lk.subbab}" secara mendalam — uraikan komponen, hubungan, dan implikasinya:`,type:'xtall'},
+    {title:'🧪 D. Latihan & Praktik',desc:`Kerjakan latihan berikut sesuai tahap <strong>${lk.sintak_kode}</strong> untuk memperdalam pemahaman tentang "${lk.subbab}":`,type:'xtall'},
+    {title:'💭 E. Refleksi Diri',desc:'Tuliskan refleksi jujurmu tentang proses belajar hari ini:',type:'tall'},
+  ];
+  kegs.forEach((k,i)=>{
+    h+=`<div class="lkpd-section"><div class="lkpd-section-title">${k.title}</div><div class="lkpd-section-body">
+      <div class="lkpd-act"><div class="lkpd-act-title"><span class="lkpd-act-num">${i+1}</span>${k.title.split(' ').slice(1).join(' ')}</div>
+      <div class="lkpd-act-desc">${k.desc}</div><div class="lkpd-box ${k.type}"></div></div></div></div>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+
+// ─── MATERI PELAJARAN ─────────────────────────────────────────────────
+function buatMateriPelajaran(){
+  if(!rppmData){alert('Generate RPPM terlebih dahulu!');return;}
+  switchTab('rppm','materi');
+  const d=rppmData,m=d.meta;
+  const pedObj=PEDAGOGIK[m.ped];
+  const materiEl=getMateriEsensial(m.judul,m.mapel,m.ped);
+  const pts2=d.pertemuan||[];
+  let h='';
+  // KOP
+  h+=`<div style="text-align:center;margin-bottom:16px;border-bottom:3px double #1a4b8c;padding-bottom:14px">
+    <div style="font-size:14pt;font-weight:bold;text-transform:uppercase;text-decoration:underline;margin-bottom:4px">MATERI PELAJARAN</div>
+    <div style="font-size:11pt;color:#555">${esc(m.mapel)} — Kelas ${esc(m.kelas)} Semester ${esc(m.sem)} — TA ${esc(m.tahun)}</div>
+    <div style="font-size:13pt;font-weight:bold;margin-top:6px;color:#1a4b8c">📚 "${esc(m.judul)}"</div>
+    <div style="font-size:10pt;color:#666;margin-top:4px">${pedObj.icon} Pendekatan: ${esc(pedObj.nama)} (${esc(pedObj.singkat)}) &nbsp;|&nbsp; Guru: ${esc(m.guru)}</div>
+  </div>`;
+
+  // PETA MATERI
+  h+=`<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="2">A. PETA MATERI & KOMPETENSI</td></tr>`;
+  h+=`<tr><td class="rppm-lbl">Materi Pokok</td><td><b>${esc(m.judul)}</b></td></tr>`;
+  h+=`<tr><td class="rppm-lbl">Capaian Pembelajaran</td><td>Pada akhir Fase D, peserta didik ${esc(m.mapel)} mampu memahami konsep esensial dan mengembangkan sikap kritis dan kreatif dalam konteks "${esc(m.judul)}".</td></tr>`;
+  h+=`<tr><td class="rppm-lbl">Sub Topik</td><td>${mkUl(pts2.map((p,i)=>`Pertemuan ${i+1}: ${p.subbab}`))}</td></tr></table>`;
+
+  // MATERI ESENSIAL
+  h+=`<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="2">B. MATERI ESENSIAL</td></tr>`;
+  h+=`<tr><td class="rppm-lbl">Konsep Utama</td><td>${mkUl(materiEl.konsep_utama)}</td></tr>`;
+  h+=`<tr><td class="rppm-lbl">📌 Materi Esensial (Wajib Dikuasai)</td><td style="background:#fffbeb">${mkUl(materiEl.materi_esensial)}</td></tr>`;
+  h+=`<tr><td class="rppm-lbl">🛠️ Keterampilan Aplikatif</td><td style="background:#f0fdf4">${mkUl(materiEl.keterampilan_aplikatif)}</td></tr>`;
+  h+=`<tr><td class="rppm-lbl">🌐 Aplikasi Lintas Konteks</td><td style="background:#eff6ff">${mkUl(materiEl.aplikasi_lintas_konteks)}</td></tr></table>`;
+
+  // URAIAN MATERI PER PERTEMUAN
+  h+=`<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="3">C. URAIAN MATERI PER PERTEMUAN</td></tr>`;
+  h+=`<tr><th style="background:#D6E3BC;font-weight:bold;width:14%;text-align:center">Pertemuan</th><th style="background:#D6E3BC;font-weight:bold;width:28%;text-align:center">Sub Topik / Sintak</th><th style="background:#D6E3BC;font-weight:bold;text-align:center">Uraian Materi & Kegiatan Inti</th></tr>`;
+  pts2.forEach(pt=>{
+    h+=`<tr><td style="text-align:center;font-weight:bold;vertical-align:top">Pertemuan ${pt.nomor}<br><span style="font-size:9pt;font-weight:400">(${pt.alokasi})</span></td>
+      <td style="vertical-align:top"><b>${esc(pt.subbab)}</b><br><span style="font-size:9pt;background:${pt.sintak_bg||'#e0f2fe'};color:${pt.sintak_warna||'#0369a1'};padding:2px 7px;border-radius:6px;font-weight:700;display:inline-block;margin-top:4px">${esc(pt.sintak_kode)}</span></td>
+      <td style="vertical-align:top">
+        <b>Uraian Konsep:</b><br>Materi "${esc(pt.subbab)}" mencakup pemahaman konsep dasar, identifikasi komponen utama, dan analisis hubungan antar unsur yang relevan dengan ${esc(m.mapel)}.<br><br>
+        <b>Contoh & Ilustrasi:</b><br>Guru menyajikan contoh nyata/kontekstual yang berkaitan dengan "${esc(pt.subbab)}" agar siswa dapat mengaitkan teori dengan pengalaman sehari-hari.<br><br>
+        <b>Latihan & Tugas:</b><br>Siswa mengerjakan tugas terstruktur (LKPD) untuk memperdalam pemahaman "${esc(pt.subbab)}" melalui sintak <em>${esc(pt.sintak_kode)}</em>.<br><br>
+        <b>Tujuan yang Dicapai:</b><br>${mkUl(pt.tujuan||[`Peserta didik memahami dan dapat menerapkan konsep "${esc(pt.subbab)}".`])}
+      </td></tr>`;
+  });
+  h+=`</table>`;
+
+  // IKTP
+  const iktpArr=Array.isArray(m.iktp)?m.iktp:[];
+  if(iktpArr.length){
+    h+=`<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="2">D. INDIKATOR KETERCAPAIAN TUJUAN PEMBELAJARAN (IKTP)</td></tr>`;
+    h+=`<tr><td colspan="2">${mkUl(iktpArr)}</td></tr></table>`;
+  }
+
+  // RANGKUMAN KOMPREHENSIF — AI-powered via Anthropic API
+  // Tampilkan placeholder dulu, lalu isi secara async dengan AI
+  h+=`<table class="rppm-tbl" id="materi-rangkuman-table"><tr><td class="rppm-sec-header" colspan="2">E. RANGKUMAN KOMPREHENSIF & REFLEKSI MATERI</td></tr>
+  <tr><td colspan="2" id="materi-rangkuman-cell" style="padding:20px;text-align:center;color:#64748b">
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px">
+      <span style="display:inline-block;width:20px;height:20px;border:3px solid #e2e8f0;border-top-color:#1a4b8c;border-radius:50%;animation:spin .8s linear infinite"></span>
+      <span>⏳ Menyusun rangkuman materi komprehensif... (membutuhkan koneksi internet)</span>
+    </div>
+  </td></tr></table>`;
+
+  // SUMBER BELAJAR
+  const sumber=document.getElementById('sumber')?.value||'Buku Siswa Kemdikbud, Perpustakaan Sekolah';
+  const media=document.getElementById('media')?.value||'LKPD, PPT, Video';
+  h+=`<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="2">F. SUMBER & MEDIA BELAJAR</td></tr>`;
+  h+=`<tr><td class="rppm-lbl">Sumber Belajar</td><td>${fmt(sumber)}</td></tr>`;
+  h+=`<tr><td class="rppm-lbl">Media Pembelajaran</td><td>${fmt(media)}</td></tr></table>`;
+
+  document.getElementById('materi-output').innerHTML=h;
+
+  // === GENERATE RANGKUMAN VIA ANTHROPIC API ===
+  genarateRangkumanAI(m, pedObj, pts2, materiEl);
+}
+
+async function genarateRangkumanAI(m, pedObj, pts2, materiEl){
+  const cell = document.getElementById('materi-rangkuman-cell');
+  if(!cell) return;
+
+  const pedsTambahanNama = (m.pedsTambahan||[]).map(function(x){return (PEDAGOGIK[x]&&PEDAGOGIK[x].nama)||x;}).join(', ');
+  const pedAllNama = pedsTambahanNama ? (pedObj.nama+' ('+pedObj.singkat+') + '+pedsTambahanNama) : (pedObj.nama+' ('+pedObj.singkat+')');
+  const subTopikList = pts2.map(function(p){return '  - Pertemuan '+p.nomor+': '+p.subbab+' [Sintak: '+p.sintak_kode+']';}).join('\n');
+  const sintakAlur = pedObj.sintak.map(function(s){return s.kode;}).join(' -> ');
+
+  const prompt = 'Anda adalah ahli kurikulum dan pedagogi Indonesia yang berpengalaman.\n'
+    + 'Buatkan RANGKUMAN MATERI PELAJARAN yang LUAS, MENDALAM, dan KOMPREHENSIF untuk:\n\n'
+    + 'MATA PELAJARAN: '+m.mapel+'\n'
+    + 'JUDUL BAB/MATERI: '+m.judul+'\n'
+    + 'KELAS: '+m.kelas+' | SEMESTER: '+m.sem+' | TA: '+m.tahun+'\n'
+    + 'SEKOLAH: '+m.sekolah+'\n'
+    + 'PENDEKATAN PEDAGOGIK: '+pedAllNama+'\n'
+    + 'ALUR SINTAK: '+sintakAlur+'\n'
+    + 'SUB TOPIK PER PERTEMUAN:\n'+subTopikList+'\n'
+    + 'GURU: '+m.guru+'\n\n'
+    + 'FORMAT OUTPUT WAJIB menggunakan HTML table rows (bukan markdown). Gunakan format:\n'
+    + '<tr><td class="rppm-lbl">JUDUL BAGIAN</td><td>ISI LENGKAP</td></tr>\n\n'
+    + 'Hasilkan LENGKAP semua 12 bagian berikut (konten harus SPESIFIK untuk "'+m.judul+'" dalam '+m.mapel+', BUKAN generik):\n\n'
+    + '1. RINGKASAN NARASI MATERI - Paragraf panjang min 5 kalimat menjelaskan esensi "'+m.judul+'" secara komprehensif: latar belakang, ruang lingkup, signifikansi bagi peserta didik Fase D.\n\n'
+    + '2. KONSEP-KONSEP KUNCI BESERTA PENJELASAN - Daftar 6-8 konsep kunci dengan penjelasan masing-masing min 2 kalimat (definisi baku, karakteristik, contoh konkret). Gunakan <ul><li><b>nama konsep:</b> penjelasan</li></ul>.\n\n'
+    + '3. FAKTA DAN DATA ESENSIAL - 5-7 fakta penting, data aktual, atau temuan ilmiah terkait "'+m.judul+'" dalam konteks '+m.mapel+'.\n\n'
+    + '4. PETA KONSEP NARATIF - Uraian hubungan antar '+pts2.length+' sub topik secara mendalam, bagaimana setiap pertemuan membangun pemahaman progresif dari '+pedObj.sintak[0].kode+' sampai '+pedObj.sintak[pedObj.sintak.length-1].kode+'.\n\n'
+    + '5. ANALISIS MENDALAM - Analisis 4-5 aspek penting: komponen utama, mekanisme/proses, faktor yang mempengaruhi, implikasi praktis, dan tantangan dalam mempelajari "'+m.judul+'".\n\n'
+    + '6. KONTEKS DAN RELEVANSI - Relevansi "'+m.judul+'" dengan: (a) kehidupan sehari-hari siswa, (b) isu nasional/global terkini, (c) perkembangan IPTEK, (d) Profil Pelajar Pancasila.\n\n'
+    + '7. KETERKAITAN INTERDISIPLINER - Hubungan "'+m.judul+'" dengan minimal 3 mata pelajaran lain, disertai contoh konkret keterkaitan dan manfaat lintas ilmu.\n\n'
+    + '8. NILAI DAN KARAKTER YANG DIKEMBANGKAN - Penjelasan detail 5 dimensi Profil Pelajar Pancasila yang dikembangkan melalui "'+m.judul+'" beserta strategi pengembangannya.\n\n'
+    + '9. PANDUAN BELAJAR EFEKTIF - Tips dan strategi belajar untuk menguasai "'+m.judul+'" berdasarkan pendekatan '+pedObj.singkat+': cara mempelajari, mengingat, mengaplikasikan, dan mengevaluasi pemahaman diri.\n\n'
+    + '10. SOAL REFLEKSI DAN DISKUSI HOTS - 5 pertanyaan HOTS level C4-C6 Bloom yang mendorong berpikir kritis, kreatif, dan evaluatif tentang "'+m.judul+'". Sertakan level Bloom tiap soal.\n\n'
+    + '11. GLOSARIUM - 8-10 istilah kunci dari "'+m.judul+'" dengan definisi yang jelas, padat, dan akurat. Format: <b>istilah</b>: definisi.\n\n'
+    + '12. REFERENSI DAN SUMBER BELAJAR LANJUTAN - Rekomendasi sumber belajar relevan (buku teks, situs web edukatif, kanal YouTube, aplikasi, jurnal) untuk memperdalam "'+m.judul+'" sesuai level SMP Fase D.\n\n'
+    + 'PENTING: Mulai LANGSUNG dengan <tr> pertama. Jangan tambahkan teks atau markdown apapun di luar tag HTML table rows. Konten harus akurat, mendalam, dan sesuai Kurikulum Merdeka Fase D.';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        messages: [{role:'user', content: prompt}]
+      })
+    });
+    const data = await resp.json();
+    if(data.error){ throw new Error(data.error.message); }
+    const text = (data.content||[]).filter(function(x){return x.type==='text';}).map(function(x){return x.text;}).join('');
+    // Strip any markdown code fences if present
+    const cleanText = text.replace(/```html?/gi,'').replace(/```/g,'').trim();
+    const tableHTML = '<table class="rppm-tbl">'
+      + '<tr><td class="rppm-sec-header" colspan="2">E. RANGKUMAN KOMPREHENSIF &amp; REFLEKSI MATERI</td></tr>'
+      + cleanText
+      + '</table>';
+    const tbl = document.getElementById('materi-rangkuman-table');
+    if(tbl) tbl.outerHTML = tableHTML;
+  } catch(err) {
+    const tbl = document.getElementById('materi-rangkuman-table');
+    if(tbl) tbl.outerHTML = buatRangkumanStatis(m, pedObj, pts2, materiEl, err.message);
+  }
+}
+
+function buatRangkumanStatis(m, pedObj, pts2, materiEl, errMsg){
+  let h = `<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="2">E. RANGKUMAN KOMPREHENSIF & REFLEKSI MATERI</td></tr>`;
+  if(errMsg){
+    h+=`<tr><td colspan="2" style="background:#fef3c7;padding:10px 14px;font-size:12px;color:#92400e">
+      ⚠️ Rangkuman AI tidak tersedia (${esc(errMsg)}). Menampilkan rangkuman standar.
+    </td></tr>`;
+  }
+  h+=`<tr><td class="rppm-lbl">📝 Ringkasan Materi</td><td>
+    Materi <b>"${esc(m.judul)}"</b> dalam ${esc(m.mapel)} Kelas ${esc(m.kelas)} mencakup <b>${pts2.length} sub topik</b> utama yang saling berkaitan dan terstruktur secara progresif.
+    Melalui pendekatan <b>${esc(pedObj.nama)} (${esc(pedObj.singkat)})</b>, peserta didik membangun pemahaman secara bertahap:
+    dari <b>${esc(pedObj.sintak[0]?.kode||'')}</b> (landasan konseptual) hingga <b>${esc(pedObj.sintak[pedObj.sintak.length-1]?.kode||'')}</b> (evaluasi dan refleksi mendalam).
+    Penguasaan materi ini mendukung pengembangan kompetensi kritis, kreatif, dan kolaboratif sesuai Profil Lulusan Fase D.<br><br>
+    <b>Alur Sintak Pembelajaran:</b> ${pedObj.sintak.map(s=>`<span style="display:inline-block;background:${s.bg};color:${s.warna};padding:2px 8px;border-radius:6px;font-size:9pt;font-weight:700;margin:2px">${s.kode}</span>`).join(' → ')}<br><br>
+    <b>Sub Topik:</b> ${pts2.map(p=>`<em>${esc(p.subbab)}</em>`).join(' • ')}.
+  </td></tr>`;
+  h+=`<tr><td class="rppm-lbl">🔑 Konsep-Konsep Kunci</td><td style="background:#fffbeb">
+    ${mkUl([
+      `Definisi dan ruang lingkup "${esc(m.judul)}" yang mencakup ${pts2.map(p=>esc(p.subbab)).join(', ')}.`,
+      `Keterkaitan antar sub topik: setiap pertemuan membangun pemahaman yang lebih dalam dari pertemuan sebelumnya.`,
+      `Prinsip dasar ${esc(m.mapel)} yang diterapkan dalam konteks "${esc(m.judul)}": fakta, konsep, prosedur, dan metakognisi.`,
+      `Hubungan interdisipliner "${esc(m.judul)}" dengan bidang ilmu lain dan isu-isu kontemporer.`,
+    ])}
+  </td></tr>`;
+  h+=`<tr><td class="rppm-lbl">🧩 Peta Konsep Ringkas</td><td>
+    <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;padding:12px;font-size:10pt;line-height:1.9">
+      <b>📚 "${esc(m.judul)}"</b> (${esc(m.mapel)} — Fase D)<br>
+      ${pts2.map((p,i)=>`<div style="margin-left:${16+(i%2)*8}px">↳ <b>P${p.nomor}:</b> <em>${esc(p.subbab)}</em>
+        <span style="background:${p.sintak_bg||'#e0f2fe'};color:${p.sintak_warna||'#0369a1'};padding:1px 6px;border-radius:5px;font-size:9pt;font-weight:700;margin-left:4px">${esc(p.sintak_kode)}</span></div>`).join('')}
+    </div>
+  </td></tr>`;
+  h+=`<tr><td class="rppm-lbl">💡 Nilai & Karakter yang Dikembangkan</td><td style="background:#f0fdf4">
+    ${mkUl([
+      `<b>Penalaran Kritis:</b> Menganalisis dan mengevaluasi konsep "${esc(m.judul)}" secara objektif dan berbasis bukti.`,
+      `<b>Kreativitas:</b> Menghasilkan gagasan, solusi, atau karya orisinal yang berkaitan dengan "${esc(m.judul)}".`,
+      `<b>Kolaborasi:</b> Bekerja sama dalam tim dengan menghargai perbedaan pendapat.`,
+      `<b>Kemandirian:</b> Belajar mandiri, mengelola waktu, dan bertanggung jawab atas proses belajar.`,
+      `<b>Komunikasi:</b> Menyampaikan pemahaman secara jelas, terstruktur, dan penuh empati.`,
+    ])}
+  </td></tr>`;
+  h+=`<tr><td class="rppm-lbl">📊 Penilaian Diri Siswa</td><td>
+    <table style="width:100%;border-collapse:collapse;font-size:10pt">
+      <tr style="background:#D6E3BC"><th style="padding:5px 8px;border:1px solid #000;text-align:center">No</th><th style="padding:5px 8px;border:1px solid #000">Pernyataan</th><th style="padding:5px 8px;border:1px solid #000;text-align:center">Ya</th><th style="padding:5px 8px;border:1px solid #000;text-align:center">Sebagian</th><th style="padding:5px 8px;border:1px solid #000;text-align:center">Belum</th></tr>
+      ${[
+        `Saya memahami konsep utama "${esc(m.judul)}" dengan baik.`,
+        `Saya dapat menjelaskan hubungan antar sub topik dalam "${esc(m.judul)}".`,
+        `Saya mampu menerapkan "${esc(m.judul)}" dalam situasi nyata.`,
+        `Saya aktif berpartisipasi dan berkolaborasi selama pembelajaran.`,
+        `Saya mengevaluasi hasil kerja saya secara kritis dan jujur.`,
+      ].map((p,i)=>`<tr><td style="border:1px solid #000;text-align:center;padding:4px">${i+1}</td><td style="border:1px solid #000;padding:4px 8px">${p}</td><td style="border:1px solid #000;text-align:center;width:60px">☐</td><td style="border:1px solid #000;text-align:center;width:70px">☐</td><td style="border:1px solid #000;text-align:center;width:60px">☐</td></tr>`).join('')}
+    </table>
+  </td></tr>`;
+  h+=`<tr><td class="rppm-lbl">🔍 Refleksi Siswa</td><td>
+    <ul class="rppm-steps">
+      <li><b>Apa yang paling bermakna</b> dari pembelajaran "${esc(m.judul)}"? Mengapa hal itu penting bagimu?</li>
+      <li><b>Bagian mana yang masih membingungkan</b>? Apa strategi belajarmu ke depan?</li>
+      <li><b>Bagaimana kamu akan menerapkan</b> pengetahuan "${esc(m.judul)}" dalam kehidupan sehari-hari?</li>
+      <li><b>Apa yang ingin kamu pelajari lebih lanjut</b> terkait "${esc(m.judul)}"?</li>
+    </ul>
+  </td></tr>`;
+  h+=`<tr><td class="rppm-lbl">🎯 Tindak Lanjut Guru</td><td>
+    ${mkUl([
+      `Pengayaan: Berikan tantangan tambahan bagi peserta didik yang telah tuntas "${esc(m.judul)}".`,
+      `Remedial: Rancang sesi pemantapan bagi peserta didik yang belum mencapai KKM.`,
+      `Umpan Balik: Sampaikan catatan kemajuan secara personal kepada setiap peserta didik.`,
+      `Dokumentasi: Simpan portofolio hasil kerja sebagai bukti perkembangan kompetensi.`,
+    ])}
+  </td></tr></table>`;
+  return h;
+}
+
+function exportMateriWord(){
+  const el=document.getElementById('materi-output');
+  if(!el||el.innerHTML.includes('rppm-loading')){alert('Buat Materi Pelajaran dulu!');return;}
+  doExport(el.innerHTML,BASE_CSS,'MateriPelajaran-'+(rppmData?.meta?.judul||'Materi').replace(/[^a-zA-Z0-9\s]/g,'').trim().replace(/\s+/g,'-')+'.doc','word');
+}
+function exportMateriPDF(){
+  const el=document.getElementById('materi-output');
+  if(!el||el.innerHTML.includes('rppm-loading')){alert('Buat Materi Pelajaran dulu!');return;}
+  doExport(el.innerHTML,BASE_CSS,'MateriPelajaran-'+(rppmData?.meta?.judul||'Materi'),'pdf');
+}
+function salinMateri(){
+  const el=document.getElementById('materi-output');
+  navigator.clipboard.writeText(el.innerText||el.textContent||'').then(()=>alert('✅ Materi disalin!')).catch(()=>alert('Gunakan Ctrl+A lalu Ctrl+C.'));
+}
+
+// ─── EXPORT ────────────────────────────────────────────────────────────
+const BASE_CSS=`body{font-family:'Times New Roman',Times,serif;font-size:12pt;margin:2cm;color:#000}table{width:100%;border-collapse:collapse;margin-bottom:10pt}td,th{border:1pt solid #000;padding:5pt 8pt;vertical-align:top;font-size:11pt}.rppm-sec-header{background:#D6E3BC;font-weight:bold;text-align:center;text-decoration:underline}.rppm-lbl{font-weight:bold;width:22%;vertical-align:top}.rppm-keg-header{background:#FDE9D9;font-weight:bold;text-align:center}.rppm-inti-header{background:#D6E3BC;font-weight:bold;text-align:center;font-size:10pt}.rppm-sub-lbl{font-weight:bold;width:26%;vertical-align:top}.rppm-pt-title{font-weight:bold;font-style:italic;text-align:center;background:#EEF2FF}.rppm-identitas td,.rppm-ttd td{border:none}ul{margin:0;padding-left:14pt}li{margin-bottom:3pt}.rppm-loading,.spinner{display:none}`;
+const LKPD_CSS=`body{font-family:'Times New Roman',Times,serif;font-size:12pt;margin:1.5cm;color:#000}.lkpd-kop-wrap{border:3pt solid #0f766e;margin-bottom:16pt}.lkpd-kop-header{background:#0f766e;color:#fff;padding:12pt 16pt;text-align:center}.lkpd-kop-header h2{font-size:14pt;font-weight:bold;text-transform:uppercase;margin:0 0 3pt}.lkpd-info-strip{background:#0f766e;color:#fff;padding:8pt 14pt;font-size:10pt}.lkpd-kop-body{background:#f0fdfa;padding:10pt 14pt}.lkpd-kop-row{display:flex;padding:2pt 0;font-size:10pt}.lkpd-kop-lbl{font-weight:bold;min-width:140pt}.lkpd-tujuan-box{background:#ecfdf5;border:2pt solid #6ee7b7;padding:10pt;margin-bottom:12pt}.lkpd-section{margin-bottom:16pt}.lkpd-section-title{background:#0f766e;color:#fff;padding:7pt 14pt;font-size:11pt;font-weight:bold}.lkpd-section-body{border:2pt solid #99f6e4;border-top:none;padding:14pt}.lkpd-act{margin-bottom:14pt}.lkpd-act-title{font-size:11pt;font-weight:bold;color:#0f766e;margin-bottom:8pt}.lkpd-box{border:1pt solid #a7f3d0;min-height:50pt;padding:8pt;margin-bottom:6pt}.lkpd-box.tall{min-height:80pt}.lkpd-box.xtall{min-height:110pt}.lkpd-table{width:100%;border-collapse:collapse}.lkpd-table th{background:#0f766e;color:#fff;padding:5pt 8pt}.lkpd-table td{border:1pt solid #a7f3d0;padding:6pt 8pt}@page{size:A4;margin:1.5cm 2cm}`;
+
+function exportRPPMWord(){if(!rppmData){alert('Generate RPPM dulu!');return;}doExport(document.getElementById('rppm-output').innerHTML,BASE_CSS,'RPPM-'+(document.getElementById('judul_bab').value||'RPPM').replace(/[^a-zA-Z0-9\s]/g,'').trim().replace(/\s+/g,'-')+'.doc','word');}
+function exportRPPMPDF(){if(!rppmData){alert('Generate RPPM dulu!');return;}doExport(document.getElementById('rppm-output').innerHTML,BASE_CSS,'RPPM-'+(document.getElementById('judul_bab').value||'RPPM'),'pdf');}
+function salinRPPM(){const el=document.getElementById('rppm-output');navigator.clipboard.writeText(el.innerText||el.textContent||'').then(()=>alert('✅ RPPM disalin!')).catch(()=>alert('Gunakan Ctrl+A lalu Ctrl+C.'));}
+function exportLKPDWord(){if(!lkpdDataAll.length){alert('Generate LKPD dulu!');return;}const lk=lkpdDataAll[currentLKPDIdx];if(!lk)return;doExport(renderLKPDDoc(lk),LKPD_CSS,'LKPD-P'+lk.nomor+'.doc','word');}
+function exportLKPDPDF(){if(!lkpdDataAll.length){alert('Generate LKPD dulu!');return;}const lk=lkpdDataAll[currentLKPDIdx];if(!lk)return;doExport(renderLKPDDoc(lk),LKPD_CSS,'LKPD-P'+lk.nomor,'pdf');}
+function salinLKPD(){const el=document.getElementById('lkpd-output');navigator.clipboard.writeText(el.innerText||el.textContent||'').then(()=>alert('✅ LKPD disalin!')).catch(()=>alert('Gunakan Ctrl+A lalu Ctrl+C.'));}
+function cetakSemuaLKPD(){if(!lkpdDataAll.length){alert('Generate LKPD dulu!');return;}doExport(lkpdDataAll.map(lk=>renderLKPDDoc(lk)).join('<div style="page-break-before:always"></div>'),LKPD_CSS,'LKPD-Semua','pdf');setTimeout(()=>alert('Ctrl+P → Save as PDF untuk menyimpan.'),800);}
+
+function doExport(content,css,filename,mode){
+  if(mode==='word'){
+    const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><meta name=ProgId content=Word.Document><style>@page WordSection1{size:21cm 29.7cm;margin:2cm 2.5cm}div.WordSection1{page:WordSection1}${css}</style></head><body><div class="WordSection1">${content}</div></body></html>`;
+    const blob=new Blob(['\ufeff'+html],{type:'application/msword;charset=utf-8'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),10000);
+  }else{
+    const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(filename)}</title><style>${css}\n.rppm-sec-header,.lkpd-section-title,.lkpd-kop-header,.lkpd-info-strip{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}@page{size:A4;margin:1.5cm 2cm}</style></head><body>${content}</body></html>`;
+    const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),30000);
+    setTimeout(()=>alert('Tab baru terbuka. Tekan Ctrl+P → Save as PDF.'),800);
+  }
+}
+
+// ─── LOCAL STORAGE ────────────────────────────────────────────────────
+const LS={rppm_data:'rppm_v3_data',rppm_html:'rppm_v3_html',lkpd_data:'lkpd_v3_data'};
+function simpanRPPMLokal(data,html){try{localStorage.setItem(LS.rppm_data,JSON.stringify(data));localStorage.setItem(LS.rppm_html,html);const info=document.getElementById('rppm-save-info');if(info){info.style.display='block';const now=new Date();info.innerHTML='💾 Tersimpan '+now.toLocaleDateString('id-ID')+' '+now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});}}catch(e){}}
+function muatRPPMTersimpan(){try{const d=localStorage.getItem(LS.rppm_data),h=localStorage.getItem(LS.rppm_html);if(!d||!h){alert('Tidak ada RPPM tersimpan.');return;}rppmData=JSON.parse(d);switchTab('rppm','hasil');document.getElementById('rppm-output').innerHTML=h;const info=document.getElementById('rppm-save-info');if(info)info.style.display='block';}catch(e){alert('Gagal: '+e.message);}}
+function simpanLKPDLokal(data){try{localStorage.setItem(LS.lkpd_data,JSON.stringify(data));}catch(e){}}
+function muatLKPDTersimpan(){try{const d=localStorage.getItem(LS.lkpd_data);if(!d){alert('Tidak ada LKPD tersimpan.');return;}lkpdDataAll=JSON.parse(d);renderLKPDSelector();tampilLKPD(0);switchTab('lkpd','hasil');}catch(e){alert('Gagal: '+e.message);}}
+function resetAll(){if(!confirm('Reset semua tampilan?'))return;rppmData=null;lkpdDataAll=[];currentLKPDIdx=0;document.getElementById('rppm-output').innerHTML='<div class="rppm-loading"><span class="spinner"></span>Isi form lalu klik Generate RPPM.</div>';document.getElementById('lkpd-output').innerHTML='<div class="rppm-loading"><span class="spinner" style="border-top-color:var(--lkpd)"></span>Klik Generate LKPD.</div>';document.getElementById('lkpd-selector-wrap').style.display='none';document.getElementById('status-msg').textContent='';document.getElementById('lkpd-status').textContent='';switchTool('rppm');switchTab('rppm','form');}
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  renderPedGrid();renderLegend();
+  if(!selectedPeds||selectedPeds.length===0) selectedPeds=[selectedPed];
+  updateAsesmenByDPL(selectedPed);
+  ['mapel','jumlah_pertemuan','jp_per_pertemuan','menit_jp'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('change',id==='mapel'?onMapelChange:syncAlokasi);
+  });
+  const s0=PEDAGOGIK[selectedPed].sintak;
+  pts=s0.slice(0,4).map(s=>({sub:s.kode,s:s.id}));
+  syncAlokasi();
+  // Init chip links & media/sumber sync
+  initChipLinks();
+  ['media_tambahan','sumber_tambahan'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input',syncMediaSumberHidden);
+  });
+  syncMediaSumberHidden();
+  try{if(localStorage.getItem(LS.rppm_html)){const info=document.getElementById('rppm-save-info');if(info){info.style.display='block';info.innerHTML='💾 Ada RPPM tersimpan. <a href="#" onclick="muatRPPMTersimpan();return false">Muat sekarang</a>.';}}}catch(e){}
+});
+</script>
+</body>
+</html>
